@@ -1,0 +1,172 @@
+// ==========================================================
+// SCHEMA DO BANCO DE DADOS - Plataforma Educacional de Matemática
+// ==========================================================
+// Este arquivo define a estrutura do banco usando Prisma ORM.
+// O Prisma converte cada "model" abaixo em uma tabela real no
+// PostgreSQL e gera automaticamente um cliente TypeScript para
+// consultar o banco de forma segura (sem escrever SQL na mão).
+// ==========================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" // pode trocar para "sqlite" em ambiente de testes/demo
+  url      = env("DATABASE_URL")
+}
+
+// -------------------- ENUMS --------------------
+
+enum Role {
+  ALUNO
+  PROFESSOR
+}
+
+enum Dificuldade {
+  FACIL
+  MEDIO
+  DIFICIL
+}
+
+// -------------------- USUÁRIO --------------------
+// Representa tanto aluno quanto professor. O campo "role" diferencia
+// o tipo de usuário e controla o que ele pode acessar no sistema.
+
+model Usuario {
+  id         String   @id @default(uuid())
+  nome       String
+  email      String   @unique
+  senhaHash  String
+  role       Role
+  xp         Int      @default(0)
+  nivel      Int      @default(1)
+  criadoEm   DateTime @default(now())
+
+  // Relacionamentos
+  tentativas        Tentativa[]
+  progressos        Progresso[]
+  conquistas        ConquistaUsuario[]
+  turmasLecionadas  Turma[]            @relation("ProfessorTurmas")
+  matriculas        Matricula[]
+}
+
+// -------------------- CONTEÚDO --------------------
+// Cada conteúdo é uma trilha de estudo: Operações básicas, Frações etc.
+
+model Conteudo {
+  id        String   @id @default(uuid())
+  nome      String
+  descricao String?
+  ordem     Int      @default(0)
+
+  questoes   Questao[]
+  progressos Progresso[]
+}
+
+// -------------------- QUESTÃO --------------------
+// "opcoes" guarda alternativas em JSON (para quiz de múltipla escolha).
+// "respostaCorreta" guarda a resposta certa para validação no backend.
+
+model Questao {
+  id              String      @id @default(uuid())
+  conteudoId      String
+  conteudo        Conteudo    @relation(fields: [conteudoId], references: [id])
+  enunciado       String
+  tipo            String      // ex: "multipla_escolha", "numerica", "tangram"
+  dificuldade     Dificuldade @default(FACIL)
+  opcoes          Json?
+  respostaCorreta String
+  explicacao      String      // explicação passo a passo mostrada após a resolução
+
+  dicas      Dica[]
+  tentativas Tentativa[]
+}
+
+// -------------------- DICA --------------------
+// Cada questão tem várias dicas ordenadas (1, 2, 3...).
+// O frontend pede as dicas uma por vez, na ordem, quando o aluno erra.
+
+model Dica {
+  id        String  @id @default(uuid())
+  questaoId String
+  questao   Questao @relation(fields: [questaoId], references: [id])
+  ordem     Int
+  texto     String
+}
+
+// -------------------- TENTATIVA --------------------
+// Registra cada resposta do aluno. É a base do dashboard de desempenho:
+// dá pra calcular % de acerto, quantas dicas foram usadas, etc.
+
+model Tentativa {
+  id          String   @id @default(uuid())
+  usuarioId   String
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  questaoId   String
+  questao     Questao  @relation(fields: [questaoId], references: [id])
+  acertou     Boolean
+  dicasUsadas Int      @default(0)
+  criadoEm    DateTime @default(now())
+}
+
+// -------------------- PROGRESSO --------------------
+// Percentual de domínio do aluno em cada conteúdo (usado nas barras
+// de progresso e no gráfico "conteúdos com maior dificuldade").
+
+model Progresso {
+  id         String   @id @default(uuid())
+  usuarioId  String
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+  conteudoId String
+  conteudo   Conteudo @relation(fields: [conteudoId], references: [id])
+  percentual Int      @default(0)
+
+  @@unique([usuarioId, conteudoId])
+}
+
+// -------------------- CONQUISTA (gamificação) --------------------
+
+model Conquista {
+  id        String   @id @default(uuid())
+  nome      String
+  descricao String
+  icone     String?
+  criterio  String   // regra em texto, ex: "10_questoes_seguidas_corretas"
+
+  usuarios ConquistaUsuario[]
+}
+
+model ConquistaUsuario {
+  id          String    @id @default(uuid())
+  usuarioId   String
+  usuario     Usuario   @relation(fields: [usuarioId], references: [id])
+  conquistaId String
+  conquista   Conquista @relation(fields: [conquistaId], references: [id])
+  ganhaEm     DateTime  @default(now())
+
+  @@unique([usuarioId, conquistaId])
+}
+
+// -------------------- TURMA / MATRÍCULA --------------------
+// Conecta professor a alunos, permitindo a Área do Professor
+// (lista de alunos, desempenho da turma etc.)
+
+model Turma {
+  id          String  @id @default(uuid())
+  nome        String
+  professorId String
+  professor   Usuario @relation("ProfessorTurmas", fields: [professorId], references: [id])
+
+  matriculas Matricula[]
+}
+
+model Matricula {
+  id       String  @id @default(uuid())
+  turmaId  String
+  turma    Turma   @relation(fields: [turmaId], references: [id])
+  alunoId  String
+  aluno    Usuario @relation(fields: [alunoId], references: [id])
+
+  @@unique([turmaId, alunoId])
+}

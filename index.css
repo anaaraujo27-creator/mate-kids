@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-slate-50 text-slate-800 font-sans;
+}
+
+/* ===================================================
+   Estilos das classes usadas nas páginas e componentes.
+   Centralizados aqui para manter os componentes limpos
+   (sem estilo inline espalhado pelo código).
+   =================================================== */
+
+@layer components {
+  /* Página inicial */
+  .pagina-home {
+    @apply max-w-3xl mx-auto px-6 py-16 text-center;
+  }
+  .pagina-home h1 {
+    @apply text-5xl font-extrabold text-primaria mb-4;
+  }
+  .pagina-home > p {
+    @apply text-lg text-slate-600 mb-8;
+  }
+  .pagina-home button {
+    @apply bg-primaria text-white font-semibold px-6 py-3 rounded-full
+      shadow-md hover:opacity-90 transition;
+  }
+  .apresentacao-jogos {
+    @apply mt-16 text-left;
+  }
+  .apresentacao-jogos h2 {
+    @apply text-2xl font-bold mb-4 text-center;
+  }
+  .apresentacao-jogos ul {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-3;
+  }
+  .apresentacao-jogos li {
+    @apply bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm;
+  }
+
+  /* Formulários (login/cadastro) */
+  .formulario-login,
+  .formulario-cadastro {
+    @apply max-w-sm mx-auto mt-16 flex flex-col gap-3 bg-white p-8
+      rounded-2xl shadow-md;
+  }
+  .formulario-login h1,
+  .formulario-cadastro h1 {
+    @apply text-2xl font-bold text-primaria mb-2 text-center;
+  }
+  .formulario-login input,
+  .formulario-cadastro input {
+    @apply border border-slate-300 rounded-lg px-4 py-2 outline-none
+      focus:ring-2 focus:ring-primaria;
+  }
+  .formulario-login button,
+  .formulario-cadastro button {
+    @apply bg-primaria text-white font-semibold py-2 rounded-lg mt-2
+      hover:opacity-90 transition;
+  }
+  .seletor-role {
+    @apply flex gap-4 justify-center text-sm text-slate-600;
+  }
+  .erro {
+    @apply text-erro text-sm;
+  }
+
+  /* Área do aluno / professor */
+  .area-aluno,
+  .area-professor {
+    @apply max-w-4xl mx-auto px-6 py-10;
+  }
+  .area-aluno header {
+    @apply flex items-center justify-between mb-8;
+  }
+  .resumo-gamificacao {
+    @apply flex gap-3 text-sm font-semibold;
+  }
+  .resumo-gamificacao span {
+    @apply bg-secundaria/20 text-secundaria px-3 py-1 rounded-full;
+  }
+
+  /* Questão interativa (dicas progressivas) */
+  .questao-card {
+    @apply max-w-xl mx-auto bg-white rounded-2xl shadow-md p-6 mt-8;
+  }
+  .questao-enunciado {
+    @apply text-lg font-medium mb-4;
+  }
+  .questao-dica {
+    @apply bg-secundaria/10 border-l-4 border-secundaria text-slate-700
+      px-4 py-2 rounded mb-2 text-sm;
+  }
+  .questao-sucesso {
+    @apply bg-sucesso/10 border-l-4 border-sucesso text-sucesso font-semibold
+      px-4 py-2 rounded mt-3;
+  }
+  .questao-explicacao {
+    @apply bg-primaria/10 border-l-4 border-primaria px-4 py-3 rounded mt-3;
+  }
+  .questao-input-area {
+    @apply flex gap-2 mt-4;
+  }
+  .questao-input-area input {
+    @apply flex-1 border border-slate-300 rounded-lg px-4 py-2 outline-none
+      focus:ring-2 focus:ring-primaria;
+  }
+  .questao-input-area button {
+    @apply bg-primaria text-white font-semibold px-5 rounded-lg
+      disabled:opacity-50;
+  }
+}
