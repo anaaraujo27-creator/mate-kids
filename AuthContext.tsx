@@ -1,13 +1,5 @@
-// ==========================================================
-// CONTEXTO DE AUTENTICAÇÃO
-// ==========================================================
-// O React Context evita "prop drilling" (passar o usuário logado
-// manualmente por cada componente). Qualquer página, com
-// useAuth(), sabe quem está logado e qual o papel (aluno/professor).
-// ==========================================================
-
 import { createContext, useContext, useState, ReactNode } from "react";
-import { api } from "../services/api";
+import { api } from "./api";
 
 interface Usuario {
   id: string;
@@ -51,8 +43,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Hook customizado: em vez de importar useContext + AuthContext em
-// toda página, basta chamar useAuth().
 export function useAuth() {
   const contexto = useContext(AuthContext);
   if (!contexto) throw new Error("useAuth precisa estar dentro de <AuthProvider>");

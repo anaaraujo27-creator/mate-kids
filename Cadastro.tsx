@@ -1,6 +1,6 @@
 import { useState, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { api } from "../services/api";
+import { api } from "./api";
 
 export function Cadastro() {
   const [nome, setNome] = useState("");

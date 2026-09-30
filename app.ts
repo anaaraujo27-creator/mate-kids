@@ -1,17 +1,7 @@
-// ==========================================================
-// CONFIGURAÇÃO DO EXPRESS
-// ==========================================================
-// Este arquivo monta o app (middlewares + rotas) mas NÃO chama
-// app.listen(). Isso é separado de propósito: os testes automatizados
-// (pasta tests/) importam esse "app" e simulam requisições HTTP nele
-// diretamente, sem precisar abrir uma porta de rede de verdade.
-// Quem realmente sobe o servidor é o server.ts.
-// ==========================================================
-
 import express from "express";
 import cors from "cors";
-import authRoutes from "./routes/authRoutes";
-import questaoRoutes from "./routes/questaoRoutes";
+import authRoutes from "./authRoutes";
+import questaoRoutes from "./questaoRoutes";
 
 export const app = express();
 

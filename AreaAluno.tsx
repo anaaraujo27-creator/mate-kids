@@ -1,4 +1,4 @@
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "./AuthContext";
 
 export function AreaAluno() {
   const { usuario } = useAuth();
@@ -13,13 +13,8 @@ export function AreaAluno() {
         </div>
       </header>
 
-      {/* Aqui entram, em etapas futuras: cards de jogos (Tangram, Quiz,
-          Desafios de lógica), lista de conquistas e barra de progresso
-          por conteúdo. Este arquivo é o ponto de partida da área do aluno. */}
-
       <section className="lista-jogos">
         <h2>Jogos disponíveis</h2>
-        {/* <CardJogo nome="Tangram virtual" /> etc. */}
       </section>
     </div>
   );

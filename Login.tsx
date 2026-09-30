@@ -1,6 +1,6 @@
 import { useState, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "./AuthContext";
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -15,7 +15,7 @@ export function Login() {
 
     try {
       await entrar(email, senha);
-      navigate("/aluno"); // em um projeto completo, redireciona conforme o role
+      navigate("/aluno");
     } catch (err) {
       setErro((err as Error).message);
     }

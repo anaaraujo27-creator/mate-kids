@@ -1,17 +1,15 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "./contexts/AuthContext";
-import { RotaProtegida } from "./routes/RotaProtegida";
+import { AuthProvider } from "./AuthContext";
+import { RotaProtegida } from "./RotaProtegida";
 
-import { Home } from "./pages/Home";
-import { Login } from "./pages/Login";
-import { Cadastro } from "./pages/Cadastro";
-import { AreaAluno } from "./pages/aluno/AreaAluno";
-import { AreaProfessor } from "./pages/professor/AreaProfessor";
+import { Home } from "./Home";
+import { Login } from "./Login";
+import { Cadastro } from "./Cadastro";
+import { AreaAluno } from "./AreaAluno";
+import { AreaProfessor } from "./AreaProfessor";
 
 export function App() {
   return (
-    // AuthProvider envolve toda a aplicação para que qualquer página
-    // consiga saber quem está logado, via useAuth().
     <AuthProvider>
       <BrowserRouter>
         <Routes>
@@ -19,7 +17,6 @@ export function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
 
-          {/* Rotas protegidas: só acessíveis com login */}
           <Route
             path="/aluno"
             element={

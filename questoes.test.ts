@@ -1,20 +1,8 @@
-// ==========================================================
-// TESTES — GET /api/questoes e GET /api/questoes/:id
-// ==========================================================
-// Estes testes NÃO usam um banco de dados real: o módulo
-// "../src/prisma" é substituído (mock) por funções falsas, cujo
-// retorno controlamos em cada teste. Isso deixa os testes rápidos
-// e previsíveis, sem depender de migrations ou dados de seed.
-// ==========================================================
-
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 
-// O mock precisa ser declarado ANTES de importar o app, porque o
-// Vitest substitui o módulo real assim que ele for importado em
-// qualquer arquivo (inclusive dentro dos controllers).
-vi.mock("../src/prisma", () => ({
+vi.mock("./prisma", () => ({
   prisma: {
     questao: {
       findMany: vi.fn(),
@@ -23,11 +11,9 @@ vi.mock("../src/prisma", () => ({
   },
 }));
 
-import { app } from "../src/app";
-import { prisma } from "../src/prisma";
+import { app } from "./app";
+import { prisma } from "./prisma";
 
-// Token JWT válido, assinado com o mesmo segredo usado pelo middleware
-// de autenticação durante os testes (ver tests/setup.ts).
 const tokenValido = jwt.sign({ id: "usuario-1", role: "ALUNO" }, process.env.JWT_SECRET!);
 
 const questoesFalsas = [
@@ -59,13 +45,11 @@ describe("GET /api/questoes (listagem)", () => {
 
     expect(resposta.status).toBe(200);
     expect(resposta.body).toHaveLength(2);
-    // Confere que os campos exigidos estão presentes...
     expect(resposta.body[0]).toHaveProperty("id");
     expect(resposta.body[0]).toHaveProperty("enunciado");
     expect(resposta.body[0]).toHaveProperty("dificuldade");
     expect(resposta.body[0]).toHaveProperty("conteudo");
     expect(resposta.body[0]).toHaveProperty("pontos");
-    // ...e que dados sensíveis NUNCA aparecem na listagem.
     expect(resposta.body[0]).not.toHaveProperty("respostaCorreta");
     expect(resposta.body[0]).not.toHaveProperty("explicacao");
   });
@@ -94,7 +78,6 @@ describe("GET /api/questoes (listagem)", () => {
   });
 
   it("ordena por dificuldade (fácil antes de médio/difícil)", async () => {
-    // Propositalmente fora de ordem, para confirmar que o controller reordena.
     (prisma.questao.findMany as any).mockResolvedValue([...questoesFalsas].reverse());
 
     const resposta = await request(app)
@@ -130,7 +113,7 @@ describe("GET /api/questoes/:id (busca individual)", () => {
     expect(resposta.body.totalDicas).toBe(3);
     expect(resposta.body).not.toHaveProperty("respostaCorreta");
     expect(resposta.body).not.toHaveProperty("explicacao");
-    expect(resposta.body).not.toHaveProperty("dicas"); // texto das dicas não é exposto aqui
+    expect(resposta.body).not.toHaveProperty("dicas");
   });
 
   it("questão inexistente retorna 404", async () => {
