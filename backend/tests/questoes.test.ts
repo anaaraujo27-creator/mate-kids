@@ -11,8 +11,8 @@ vi.mock("./prisma", () => ({
   },
 }));
 
-import { app } from "./app";
-import { prisma } from "./prisma";
+import { app } from "../src/app";
+import { prisma } from "../src/prisma";
 
 const tokenValido = jwt.sign({ id: "usuario-1", role: "ALUNO" }, process.env.JWT_SECRET!);
 

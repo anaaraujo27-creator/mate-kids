@@ -359,6 +359,7 @@ a {
 .formulario-cadastro {
   width: 100%;
   max-width: 440px;
+  margin: 0 auto;
   background: white;
   padding: 32px;
   border-radius: 20px;

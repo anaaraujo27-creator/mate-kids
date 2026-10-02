@@ -23,8 +23,8 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-blue-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-5xl grid md:grid-cols-2 bg-white rounded-3xl shadow-xl overflow-hidden">
+    <div className="min-h-screen w-full bg-gradient-to-br from-slate-50 via-purple-50 to-blue-50 flex items-center justify-center p-6">
+      <div className="w-full max-w-4xl mx-auto grid md:grid-cols-2 bg-white rounded-3xl shadow-xl overflow-hidden">
 
         {/* Lado da apresentação */}
         <div className="hidden md:flex flex-col justify-center items-center text-center p-10 bg-gradient-to-br from-purple-600 to-blue-500 text-white">

@@ -3,8 +3,8 @@ import {
   buscarQuestao,
   responderQuestao,
   listarQuestoes,
-} from "./questaoController";
-import { autenticar } from "./auth";
+} from "../controllers/questaoController";
+import { autenticar } from "../middlewares/auth";
 
 const router = Router();
 

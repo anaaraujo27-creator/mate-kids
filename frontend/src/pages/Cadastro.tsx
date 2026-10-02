@@ -38,7 +38,8 @@ export function Cadastro() {
   }
 
   return (
-    <form
+    <div className="pagina-auth">
+      <form
       onSubmit={handleSubmit}
       className="formulario-cadastro"
     >
@@ -128,6 +129,7 @@ export function Cadastro() {
       >
         ← Voltar para o início
       </button>
-    </form>
+      </form>
+    </div>
   );
 }
