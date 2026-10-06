@@ -10,6 +10,9 @@ import { Progresso } from "./pages/Progresso";
 import { AreaAluno } from "./pages/aluno/AreaAluno";
 import { AreaProfessor } from "./pages/professor/AreaProfessor";
 
+import { MinhasTurmas } from "./pages/professor/MinhasTurmas";
+import { DetalheTurma } from "./pages/professor/DetalheTurma";
+
 export function App() {
   return (
     <AuthProvider>
@@ -51,6 +54,8 @@ export function App() {
               </RotaProtegida>
             }
           />
+          <Route path="/professor/turmas" element={<RotaProtegida perfil="PROFESSOR"><MinhasTurmas /></RotaProtegida>} />
+          <Route path="/professor/turmas/:id" element={<RotaProtegida perfil="PROFESSOR"><DetalheTurma /></RotaProtegida>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
