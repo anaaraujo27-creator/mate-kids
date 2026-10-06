@@ -36,7 +36,12 @@ export interface Turma {
   professorId: string;
 }
 
+export interface AlunoMatriculado { id: string; nome: string; email: string; }
+
 export const api = {
+  minhasTurmas: (): Promise<Turma[]> => requisicao("/matriculas"),
+  matricular: (turmaId: string): Promise<Turma> => requisicao("/matriculas", { method: "POST", body: JSON.stringify({ turmaId }) }),
+  listarAlunosTurma: (id: string): Promise<AlunoMatriculado[]> => requisicao(`/turmas/${encodeURIComponent(id)}/alunos`),
   listarTurmas: (): Promise<Turma[]> => requisicao("/turmas"),
   criarTurma: (nome: string): Promise<Turma> => requisicao("/turmas", {
     method: "POST",

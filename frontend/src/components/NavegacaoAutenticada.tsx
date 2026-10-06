@@ -10,6 +10,7 @@ export function NavegacaoAutenticada() {
       {usuario?.role === "ALUNO" ? <>
         <Link to="/aluno">Aprender</Link>
         <Link to="/progresso">Meu progresso</Link>
+        <Link to="/aluno/turmas">Minhas turmas</Link>
       </> : <>
         <Link to="/professor/turmas">Turmas</Link>
         <span>Desempenho — Em breve</span>
