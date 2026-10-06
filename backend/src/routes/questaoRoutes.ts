@@ -4,12 +4,13 @@ import {
   responderQuestao,
   listarQuestoes,
 } from "../controllers/questaoController";
-import { autenticar } from "../middlewares/auth";
+import { autenticar, somenteAluno } from "../middlewares/auth";
 
 const router = Router();
 
-router.get("/", autenticar, listarQuestoes);
-router.get("/:id", autenticar, buscarQuestao);
-router.post("/:id/responder", autenticar, responderQuestao);
+router.get("/", autenticar, somenteAluno, listarQuestoes);
+router.get("/:id", autenticar, somenteAluno, buscarQuestao);
+router.post("/:id/responder", autenticar, somenteAluno, responderQuestao);
 
 export default router;
+

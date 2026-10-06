@@ -55,3 +55,11 @@ export function somenteProfessor(req: Request, res: Response, next: NextFunction
   }
   return next();
 }
+
+
+export function somenteAluno(req: Request, res: Response, next: NextFunction) {
+  if (req.usuario?.role !== "ALUNO") {
+    return res.status(403).json({ erro: "Acesso restrito a alunos." });
+  }
+  return next();
+}

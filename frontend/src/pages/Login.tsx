@@ -15,8 +15,8 @@ export function Login() {
     setErro(null);
 
     try {
-      await entrar(email, senha);
-      navigate("/aluno");
+      const usuario = await entrar(email, senha);
+      navigate(usuario.role === "PROFESSOR" ? "/professor" : "/aluno");
     } catch (err) {
       setErro((err as Error).message);
     }

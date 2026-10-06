@@ -26,7 +26,7 @@ export function App() {
           <Route
             path="/aluno"
             element={
-              <RotaProtegida>
+              <RotaProtegida perfil="ALUNO">
                 <AreaAluno />
               </RotaProtegida>
             }
@@ -36,7 +36,7 @@ export function App() {
           <Route
             path="/progresso"
             element={
-              <RotaProtegida>
+              <RotaProtegida perfil="ALUNO">
                 <Progresso />
               </RotaProtegida>
             }
@@ -46,7 +46,7 @@ export function App() {
           <Route
             path="/professor"
             element={
-              <RotaProtegida>
+              <RotaProtegida perfil="PROFESSOR">
                 <AreaProfessor />
               </RotaProtegida>
             }
