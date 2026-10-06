@@ -30,7 +30,20 @@ async function requisicao(
   return dados;
 }
 
+export interface Turma {
+  id: string;
+  nome: string;
+  professorId: string;
+}
+
 export const api = {
+  listarTurmas: (): Promise<Turma[]> => requisicao("/turmas"),
+  criarTurma: (nome: string): Promise<Turma> => requisicao("/turmas", {
+    method: "POST",
+    body: JSON.stringify({ nome }),
+  }),
+  buscarTurma: (id: string): Promise<Turma> => requisicao(`/turmas/${encodeURIComponent(id)}`),
+
   login: (email: string, senha: string) =>
     requisicao("/auth/login", {
       method: "POST",

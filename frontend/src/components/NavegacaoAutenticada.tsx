@@ -11,7 +11,7 @@ export function NavegacaoAutenticada() {
         <Link to="/aluno">Aprender</Link>
         <Link to="/progresso">Meu progresso</Link>
       </> : <>
-        <span>Turmas — Em breve</span>
+        <Link to="/professor/turmas">Turmas</Link>
         <span>Desempenho — Em breve</span>
         <span>Atividades — Em breve</span>
       </>}
