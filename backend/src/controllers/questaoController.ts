@@ -5,6 +5,7 @@
 
 import { Request, Response } from "express";
 import { prisma } from "../prisma";
+import { z } from "zod";
 import { pontosBase } from "../utils/pontuacao";
 
 const ORDEM_DIFICULDADE: Record<string, number> = {
@@ -265,13 +266,16 @@ export async function responderQuestao(
 ) {
   const id = String(req.params.id);
 
-  const {
-    resposta,
-    dicasUsadas = 0,
-  } = req.body as {
-    resposta: string;
-    dicasUsadas?: number;
-  };
+  const dados = z.object({
+    resposta: z.string().trim().min(1, "Resposta obrigatória."),
+    dicasUsadas: z.number().int().nonnegative().default(0),
+  }).safeParse(req.body);
+
+  if (!dados.success) {
+    return res.status(400).json({ erro: "Resposta ou quantidade de dicas inválida." });
+  }
+
+  const { resposta, dicasUsadas } = dados.data;
 
   const questao = await prisma.questao.findUnique({
     where: { id },
@@ -429,7 +433,7 @@ function calcularDificuldadeRecomendada(
   // Evolução intermediária: subir apenas um nível.
   if (
     desempenho < 0.8 ||
-    quantidadeTentativas < 6
+    quantidadeTentativas < 5
   ) {
     return "MEDIO";
   }
@@ -517,3 +521,4 @@ async function concederXp(
     nivel: usuario.nivel,
   };
 }
+

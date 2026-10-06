@@ -1,3 +1,4 @@
+import { NavegacaoAutenticada } from "../components/NavegacaoAutenticada";
 import { useEffect, useState } from "react";
 import { api } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
@@ -67,6 +68,7 @@ export function Progresso() {
   if (carregando) {
     return (
       <main className="pagina-progresso">
+      <NavegacaoAutenticada />
         <div className="progresso-container">
           <div className="progresso-carregando">
             <div className="progresso-icone">📊</div>
@@ -81,6 +83,7 @@ export function Progresso() {
   if (erro) {
     return (
       <main className="pagina-progresso">
+      <NavegacaoAutenticada />
         <div className="progresso-container">
           <div className="progresso-erro">
             <div className="progresso-icone">⚠️</div>
@@ -143,6 +146,7 @@ export function Progresso() {
 
   return (
     <main className="pagina-progresso">
+      <NavegacaoAutenticada />
       <div className="progresso-container">
 
         <header className="progresso-header">

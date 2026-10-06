@@ -15,7 +15,7 @@ export interface Usuario {
 
 interface AuthContextType {
   usuario: Usuario | null;
-  entrar: (email: string, senha: string) => Promise<void>;
+  entrar: (email: string, senha: string) => Promise<Usuario>;
   sair: () => void;
   atualizarUsuario: (usuario: Usuario) => void;
 }
@@ -39,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 
     setUsuario(resposta.usuario);
+    return resposta.usuario;
   }
 
   function atualizarUsuario(usuarioAtualizado: Usuario) {

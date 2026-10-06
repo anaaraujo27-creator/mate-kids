@@ -1,3 +1,4 @@
+import { NavegacaoAutenticada } from "../../components/NavegacaoAutenticada";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { api } from "../../services/api";
@@ -24,7 +25,7 @@ export function AreaAluno() {
   const [carregandoProxima, setCarregandoProxima] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  async function carregarQuestoes() {
+  async function carregarQuestoes(): Promise<Questao[]> {
     const resposta = await api.listarQuestoes();
     setQuestoes(resposta);
     return resposta;
@@ -95,6 +96,7 @@ export function AreaAluno() {
   if (carregando) {
     return (
       <div className="area-aluno">
+      <NavegacaoAutenticada />
         <section className="lista-jogos">
           <div className="questao-card">
             <h2>🧠 Preparando seu desafio...</h2>
@@ -110,6 +112,7 @@ export function AreaAluno() {
 
   return (
     <div className="area-aluno">
+      <NavegacaoAutenticada />
       <header>
         <div>
           <h1>Olá, {usuario?.nome} 👋</h1>
@@ -239,3 +242,4 @@ export function AreaAluno() {
     </div>
   );
 }
+
