@@ -2,11 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 
-vi.mock("./prisma", () => ({
+vi.mock("../src/prisma", () => ({
   prisma: {
     questao: {
       findMany: vi.fn(),
       findUnique: vi.fn(),
+    },
+    tentativa: {
+      findMany: vi.fn(),
     },
   },
 }));
@@ -34,6 +37,7 @@ const questoesFalsas = [
 describe("GET /api/questoes (listagem)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    (prisma.tentativa.findMany as any).mockResolvedValue([]);
   });
 
   it("usuário autenticado consegue listar questões", async () => {
