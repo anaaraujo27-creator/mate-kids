@@ -38,6 +38,45 @@ describe("recomendação adaptativa", () => {
   });
 });
 
+describe("janela adaptativa de questões distintas", () => {
+  const evidencia = (questaoId: string, acertou = true, conteudoId = "c1", dicasUsadas = 0) => ({
+    questaoId, acertou, dicasUsadas, criadoEm: new Date(), questao: { conteudoId, dificuldade: "FACIL" },
+  });
+  async function recomendar(historico: any[], lista = questoes) {
+    m.questao.findMany.mockResolvedValue(lista); m.tentativa.findMany.mockResolvedValue(historico);
+    return (await request(app).get("/api/questoes").set("Authorization", `Bearer ${aluno}`)).body;
+  }
+  it("cinco resoluções da mesma questão contam como uma", async () => {
+    expect((await recomendar(Array.from({ length: 5 }, () => evidencia("repetida"))))[0].dificuldade).toBe("FACIL");
+  });
+  it("usa cinco questões distintas apesar de resoluções recentes repetidas", async () => {
+    expect((await recomendar([...Array.from({ length: 6 }, () => evidencia("q0")), ...[1, 2, 3, 4].map(i => evidencia(`q${i}`))]))[0].dificuldade).toBe("DIFICIL");
+  });
+  it("evidência mais recente prevalece sobre acertos antigos", async () => {
+    expect((await recomendar([...[0, 1, 2, 3, 4].map(i => evidencia(`q${i}`, false)), ...[0, 1, 2, 3, 4].map(i => evidencia(`q${i}`))]))[0].dificuldade).toBe("FACIL");
+  });
+  it("legado e resolução da mesma questão não contam duas vezes", async () => {
+    expect((await recomendar([{ ...evidencia("q1"), resolucaoId: "r1" }, { ...evidencia("q1", false), resolucaoId: null }, evidencia("q2"), evidencia("q3"), evidencia("q4")]))[0].dificuldade).toBe("MEDIO");
+  });
+  it("legado mais recente prevalece e mantém a fórmula de dicas", async () => {
+    expect((await recomendar([{ ...evidencia("q1", true, "c1", 2), resolucaoId: null }, { ...evidencia("q1"), resolucaoId: "r1" }, ...[2, 3, 4, 5].map(i => evidencia(`q${i}`, true, "c1", 2))]))[0].dificuldade).toBe("MEDIO");
+  });
+  it("a sexta questão distinta não entra na janela", async () => {
+    expect((await recomendar([...Array.from({ length: 5 }, (_, i) => evidencia(`q${i}`)), evidencia("q6", false)]))[0].dificuldade).toBe("DIFICIL");
+  });
+  it("mantém janelas independentes por conteúdo", async () => {
+    const lista = [...questoes, ...questoes.map(q => ({ ...q, id: `c2-${q.id}`, conteudo: { id: "c2", nome: "Frações" } }))];
+    const r = await recomendar([...Array.from({ length: 5 }, (_, i) => evidencia(`a${i}`)), ...Array.from({ length: 5 }, (_, i) => evidencia(`b${i}`, false, "c2"))], lista);
+    expect(r.find((q: any) => q.conteudo.id === "c1").dificuldade).toBe("DIFICIL");
+    expect(r.find((q: any) => q.conteudo.id === "c2").dificuldade).toBe("FACIL");
+  });
+  it("consulta somente legado/finais encerrados e ordena pela data", async () => {
+    await recomendar([]); const consulta = m.tentativa.findMany.mock.calls[0][0];
+    expect(consulta.where.OR).toEqual([{ resolucaoId: null }, { resolucao: { estado: { not: "ABERTA" } }, resultado: { path: ["final"], equals: true } }]);
+    expect(consulta.orderBy).toEqual([{ criadoEm: "desc" }, { id: "desc" }]);
+  });
+});
+
 describe("validação da resposta e preservação de XP/dicas", () => {
   it.each([{}, { resposta: "" }, { resposta: "   " }, { resposta: 7 },
     { resposta: "7", dicasUsadas: -1 }, { resposta: "7", dicasUsadas: 1.5 },

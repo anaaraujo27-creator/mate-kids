@@ -66,9 +66,7 @@ export async function listarQuestoes(req: Request, res: Response) {
               in: idsQuestoes,
             },
           },
-          orderBy: {
-            criadoEm: "desc",
-          },
+          orderBy: [{ criadoEm: "desc" }, { id: "desc" }],
           select: {
             questaoId: true,
             acertou: true,
@@ -84,11 +82,14 @@ export async function listarQuestoes(req: Request, res: Response) {
         })
       : [];
 
-  // Usa somente as 5 tentativas mais recentes de cada conteúdo.
+  // Usa a evidência final mais recente de até 5 questões distintas por conteúdo.
   const historicoPorConteudo =
     new Map<string, HistoricoTentativa[]>();
+  const questoesConsideradas = new Set<string>();
 
   for (const tentativa of historico) {
+    if (questoesConsideradas.has(tentativa.questaoId)) continue;
+    questoesConsideradas.add(tentativa.questaoId);
     const conteudoId = tentativa.questao.conteudoId;
     const atual = historicoPorConteudo.get(conteudoId) ?? [];
 
@@ -312,4 +313,3 @@ function calcularDificuldadeRecomendada(
   // Domínio consistente: liberar desafios difíceis.
   return "DIFICIL";
 }
-

@@ -3,7 +3,7 @@
 // ==========================================================
 
 import { useEffect, useRef, useState } from "react";
-import { api } from "./services/api";
+import { api, ErroApi, ResolucaoAluno } from "./services/api";
 import { useAuth } from "./contexts/AuthContext";
 
 interface Props {
@@ -31,16 +31,20 @@ export function QuestaoInterativa({
   const envio = useRef<{ resposta: string; requisicaoId: string } | null>(null);
   const [xpGanho, setXpGanho] = useState<number | null>(null);
 
+  function restaurarResolucao(dados: ResolucaoAluno) {
+    setResolucaoId(dados.id);
+    setDicasMostradas(dados.dicas.map(dica => dica.texto));
+    setAcertou(dados.estado === "ACERTO");
+    setExplicacaoFinal(dados.explicacaoFinal ?? null);
+    setXpGanho(dados.xpGanho ?? null);
+  }
+
   useEffect(() => {
     let ativo = true;
     ocupado.current = true; setCarregando(true); setErro(null);
     api.iniciarResolucao(questaoId).then(dados => {
       if (!ativo) return;
-      setResolucaoId(dados.id);
-      setDicasMostradas(dados.dicas.map(dica => dica.texto));
-      setAcertou(dados.estado === "ACERTO");
-      setExplicacaoFinal(dados.explicacaoFinal ?? null);
-      setXpGanho(dados.xpGanho ?? null);
+      restaurarResolucao(dados);
     }).catch(e => {
       if (ativo) setErro(e instanceof Error ? e.message : "Não foi possível retomar a questão.");
     }).finally(() => {
@@ -68,7 +72,18 @@ export function QuestaoInterativa({
         setExplicacaoFinal(resultado.explicacaoFinal);
       }
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não foi possível enviar. Tente novamente.");
+      if (e instanceof ErroApi && e.status === 409) {
+        // Consulta o estado real: não repete o POST nem inicia outra resolução.
+        envio.current = null;
+        try {
+          restaurarResolucao(await api.recuperarResolucao(resolucaoId));
+          setResposta("");
+        } catch (falha) {
+          setErro(falha instanceof Error ? falha.message : "Não foi possível recuperar a questão.");
+        }
+      } else {
+        setErro(e instanceof Error ? e.message : "Não foi possível enviar. Tente novamente.");
+      }
     } finally {
       ocupado.current = false; setCarregando(false);
     }

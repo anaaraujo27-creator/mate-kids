@@ -1,5 +1,11 @@
 const BASE_URL = "/api";
 
+export class ErroApi extends Error {
+  constructor(mensagem: string, public readonly status: number) {
+    super(mensagem);
+  }
+}
+
 function pegarToken() {
   return localStorage.getItem("@plataforma:token");
 }
@@ -24,7 +30,7 @@ async function requisicao(
   const dados = await resposta.json();
 
   if (!resposta.ok) {
-    throw new Error(dados.erro || "Erro na requisição.");
+    throw new ErroApi(dados.erro || "Erro na requisição.", resposta.status);
   }
 
   return dados;
