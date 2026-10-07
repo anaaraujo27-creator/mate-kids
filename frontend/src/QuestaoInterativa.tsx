@@ -2,7 +2,7 @@
 // QUESTÃO INTERATIVA — coração do diferencial do projeto
 // ==========================================================
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "./services/api";
 import { useAuth } from "./contexts/AuthContext";
 
@@ -23,45 +23,54 @@ export function QuestaoInterativa({
   const [dicasMostradas, setDicasMostradas] = useState<string[]>([]);
   const [explicacaoFinal, setExplicacaoFinal] = useState<string | null>(null);
   const [acertou, setAcertou] = useState(false);
-  const [carregando, setCarregando] = useState(false);
+  const [carregando, setCarregando] = useState(true);
+  const [resolucaoId, setResolucaoId] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [retomada, setRetomada] = useState(0);
+  const ocupado = useRef(true);
+  const envio = useRef<{ resposta: string; requisicaoId: string } | null>(null);
   const [xpGanho, setXpGanho] = useState<number | null>(null);
 
+  useEffect(() => {
+    let ativo = true;
+    ocupado.current = true; setCarregando(true); setErro(null);
+    api.iniciarResolucao(questaoId).then(dados => {
+      if (!ativo) return;
+      setResolucaoId(dados.id);
+      setDicasMostradas(dados.dicas.map(dica => dica.texto));
+      setAcertou(dados.estado === "ACERTO");
+      setExplicacaoFinal(dados.explicacaoFinal ?? null);
+      setXpGanho(dados.xpGanho ?? null);
+    }).catch(e => {
+      if (ativo) setErro(e instanceof Error ? e.message : "Não foi possível retomar a questão.");
+    }).finally(() => {
+      if (ativo) { ocupado.current = false; setCarregando(false); }
+    });
+    return () => { ativo = false; };
+  }, [questaoId, retomada]);
+
   async function handleResponder() {
-    if (!resposta.trim()) return;
-
-    setCarregando(true);
-
+    if (ocupado.current || !resolucaoId || acertou || explicacaoFinal || !resposta.trim()) return;
+    ocupado.current = true; setCarregando(true); setErro(null);
+    // Em falha de rede, o próximo envio reutiliza a mesma operação e resposta.
+    envio.current ??= { resposta, requisicaoId: crypto.randomUUID() };
     try {
-      const resultado = await api.responderQuestao(
-        questaoId,
-        resposta,
-        dicasMostradas.length
-      );
-
+      const resultado = await api.responderResolucao(resolucaoId, envio.current.resposta, envio.current.requisicaoId);
+      envio.current = null;
+      if (resultado.usuario) atualizarUsuario(resultado.usuario);
       if (resultado.acertou) {
         setAcertou(true);
-
-        if (resultado.usuario) {
-          atualizarUsuario(resultado.usuario);
-        }
-
-        if (typeof resultado.xpGanho === "number") {
-          setXpGanho(resultado.xpGanho);
-        }
+        if (typeof resultado.xpGanho === "number") setXpGanho(resultado.xpGanho);
       } else if (resultado.dica) {
-        setDicasMostradas((atual) => [
-          ...atual,
-          resultado.dica.texto,
-        ]);
-
+        setDicasMostradas(atual => [...atual, resultado.dica.texto]);
         setResposta("");
       } else if (resultado.explicacaoFinal) {
         setExplicacaoFinal(resultado.explicacaoFinal);
       }
-    } catch (err) {
-      console.error("Erro ao responder questão:", err);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível enviar. Tente novamente.");
     } finally {
-      setCarregando(false);
+      ocupado.current = false; setCarregando(false);
     }
   }
 
@@ -134,10 +143,16 @@ export function QuestaoInterativa({
         </div>
       )}
 
+      {erro && <div role="alert" className="questao-erro">
+        {erro}
+        {!resolucaoId && <button onClick={() => setRetomada(n => n + 1)} disabled={carregando}>Tentar novamente</button>}
+      </div>}
+
       {/* Campo de resposta */}
       {!acertou && !explicacaoFinal && (
         <div className="questao-input-area">
           <input
+            disabled={carregando || !resolucaoId || !!envio.current}
             value={resposta}
             onChange={(e) => setResposta(e.target.value)}
             placeholder="Digite sua resposta"
@@ -150,7 +165,7 @@ export function QuestaoInterativa({
 
           <button
             onClick={handleResponder}
-            disabled={carregando}
+            disabled={carregando || !resolucaoId}
           >
             {carregando ? "Verificando..." : "Responder"}
           </button>

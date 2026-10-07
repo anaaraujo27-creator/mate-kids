@@ -30,6 +30,17 @@ async function requisicao(
   return dados;
 }
 
+export interface ResolucaoAluno {
+  id: string;
+  questaoId: string;
+  estado: "ABERTA" | "ACERTO" | "SEM_ACERTO";
+  dicasUsadas: number;
+  dicas: { ordem: number; texto: string }[];
+  acertou?: boolean;
+  xpGanho?: number;
+  explicacaoFinal?: string;
+}
+
 export interface Turma {
   id: string;
   nome: string;
@@ -72,17 +83,12 @@ export const api = {
   buscarQuestao: (id: string) =>
     requisicao(`/questoes/${id}`),
 
-  responderQuestao: (
-    id: string,
-    resposta: string,
-    dicasUsadas: number
-  ) =>
-    requisicao(`/questoes/${id}/responder`, {
-      method: "POST",
-      body: JSON.stringify({
-        resposta,
-        dicasUsadas,
-      }),
+  iniciarResolucao: (questaoId: string): Promise<ResolucaoAluno> =>
+    requisicao(`/questoes/${encodeURIComponent(questaoId)}/resolucoes`, { method: "POST" }),
+  recuperarResolucao: (id: string): Promise<ResolucaoAluno> => requisicao(`/resolucoes/${encodeURIComponent(id)}`),
+  responderResolucao: (id: string, resposta: string, requisicaoId: string) =>
+    requisicao(`/resolucoes/${encodeURIComponent(id)}/responder`, {
+      method: "POST", body: JSON.stringify({ resposta, requisicaoId }),
     }),
 
   buscarProgresso: () =>

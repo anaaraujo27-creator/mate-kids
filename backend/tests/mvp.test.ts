@@ -50,20 +50,12 @@ describe("validação da resposta e preservação de XP/dicas", () => {
     expect(m.usuario.update).not.toHaveBeenCalled();
     expect(m.tentativa.create).not.toHaveBeenCalled();
   });
-  it.each([[undefined, 10], [0, 10], [2, 6], [3, 5]])("mantém XP com %s dicas", async (dicasUsadas, xp) => {
-    m.questao.findUnique.mockResolvedValue({ id: "q1", respostaCorreta: "7", dificuldade: "FACIL", dicas: [] });
-    m.tentativa.findFirst.mockResolvedValue(null);
-    m.usuario.update.mockResolvedValue({ id: "aluno", nome: "Aluno", role: "ALUNO", xp, nivel: 1 });
+  it.each([0, 1, 2, 3, 99, undefined])("contrato anterior não permite cliente controlar %s dicas", async dicasUsadas => {
     const r = await request(app).post("/api/questoes/q1/responder")
-      .set("Authorization", `Bearer ${aluno}`).send({ resposta: " 7 ", dicasUsadas });
-    expect(r.status).toBe(200); expect(r.body.xpGanho).toBe(xp);
-  });
-  it.each([0, 1])("mantém próxima dica para índice %s", async dicasUsadas => {
-    const dicas = [{ ordem: 1, texto: "Primeira" }, { ordem: 2, texto: "Segunda" }];
-    m.questao.findUnique.mockResolvedValue({ id: "q1", respostaCorreta: "7", dicas });
-    const r = await request(app).post("/api/questoes/q1/responder")
-      .set("Authorization", `Bearer ${aluno}`).send({ resposta: "0", dicasUsadas });
-    expect(r.status).toBe(200); expect(r.body.dica).toEqual(dicas[dicasUsadas]);
+      .set("Authorization", `Bearer ${aluno}`).send({ resposta: "7", dicasUsadas });
+    expect(r.status).toBe(400);
+    expect(m.usuario.update).not.toHaveBeenCalled();
+    expect(m.tentativa.create).not.toHaveBeenCalled();
   });
 });
 

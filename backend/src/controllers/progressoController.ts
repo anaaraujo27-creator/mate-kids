@@ -3,6 +3,7 @@
 // ==========================================================
 
 import { Request, Response } from "express";
+import { resultadosFinais } from "../services/resolucaoService";
 import { prisma } from "../prisma";
 
 export async function buscarProgresso(req: Request, res: Response) {
@@ -20,7 +21,7 @@ export async function buscarProgresso(req: Request, res: Response) {
     }),
 
     prisma.tentativa.findMany({
-      where: { usuarioId },
+      where: { usuarioId, ...resultadosFinais },
       select: {
         questaoId: true,
         acertou: true,
