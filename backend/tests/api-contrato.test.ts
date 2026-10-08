@@ -35,3 +35,13 @@ describe("contrato da API no frontend", () => {
     expect(c.fetch.mock.calls[1][0]).toBe("/api/questoes?conteudo=Fra%C3%A7%C3%B5es");
   });
 });
+
+describe("contrato de autenticação sem e-mail obrigatório", () => {
+  it("envia usuário no cadastro e identificador no login, sem dicas ou e-mail", async () => {
+    const c = cliente(200, "{}");
+    await c.api.cadastrar({ nome: "Nome", nomeUsuario: "aluno", senha: "senha", role: "ALUNO" });
+    expect(JSON.parse(c.fetch.mock.calls[0][1].body)).toEqual({ nome: "Nome", nomeUsuario: "aluno", senha: "senha", role: "ALUNO" });
+    await c.api.login("aluno", "senha");
+    expect(JSON.parse(c.fetch.mock.calls[1][1].body)).toEqual({ identificador: "aluno", senha: "senha" });
+  });
+});
