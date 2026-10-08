@@ -34,8 +34,8 @@ async function aguardarTexto(page, texto) {
       const cadastro = await respostaCadastro;
       assert.equal(cadastro.status(), 201); assert(cadastro.headers()['content-type'].includes('json'));
       await page.waitForURL('**/login');
-      await page.getByLabel('E-mail', { exact: true }).fill(email);
-      await page.getByLabel('Senha', { exact: true }).fill(senha);
+      await page.getByPlaceholder('Digite seu e-mail').fill(email);
+      await page.getByPlaceholder('Digite sua senha').fill(senha);
       await page.getByRole('button', { name: 'Entrar 🚀', exact: true }).click();
       await page.waitForURL(perfil === 'PROFESSOR' ? '**/professor' : '**/aluno');
     }
@@ -85,7 +85,9 @@ async function aguardarTexto(page, texto) {
     const abertura = await (await aberturaPromise).json();
     await a.getByPlaceholder('Digite sua resposta').waitFor({ state: 'visible' });
     assert((await a.locator('.questao-info').innerText()).includes('FACIL'));
-    const itemA = questoesFracoes.find(q => (q.enunciado + ' Responda no formato a/b, sem espaços.').startsWith('02.'));
+    const enunciadoA = await a.locator('.questao-enunciado').innerText();
+    const itemA = questoesFracoes.find(q => enunciadoA.startsWith(q.enunciado));
+    assert(itemA);
     const token = await a.evaluate(() => localStorage.getItem('@plataforma:token'));
     const final = await a.request.post(`${base}/api/resolucoes/${abertura.id}/responder`, { headers: { Authorization: `Bearer ${token}` }, data: { resposta: itemA.resposta, requisicaoId: randomUUID() } });
     assert.equal(final.status(), 200);
