@@ -22,8 +22,8 @@ INSERT INTO "Tentativa" ("id","usuarioId","questaoId","acertou","dicasUsadas") V
  ('legado-erro','legado-aluno','legado-questao',false,1),
  ('legado-acerto','legado-aluno','legado-questao',true,1);
 INSERT INTO "Progresso" ("id","usuarioId","conteudoId","percentual") VALUES ('legado-progresso','legado-aluno','legado-conteudo',25);
-INSERT INTO "Turma" ("id","nome","professorId") VALUES ('legado-turma','Turma teste','legado-prof');
-INSERT INTO "Matricula" ("id","turmaId","alunoId") VALUES ('legado-matricula','legado-turma','legado-aluno');
+INSERT INTO "Turma" ("id","nome","professorId") VALUES ('33333333-3333-4333-8333-333333333333','Turma teste','legado-prof');
+INSERT INTO "Matricula" ("id","turmaId","alunoId") VALUES ('legado-matricula','33333333-3333-4333-8333-333333333333','legado-aluno');
 INSERT INTO "Conquista" ("id","nome","descricao","criterio") VALUES ('legado-conquista','Teste','Teste','Teste');
 INSERT INTO "ConquistaUsuario" ("id","usuarioId","conquistaId") VALUES ('legado-cu','legado-aluno','legado-conquista');
 SQL

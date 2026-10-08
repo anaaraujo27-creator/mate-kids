@@ -71,7 +71,7 @@ export function Cadastro() {
           autoComplete="username"
           minLength={3}
           maxLength={30}
-          pattern="[A-Za-z][A-Za-z0-9._-]{2,29}"
+          pattern="[A-Za-z][A-Za-z0-9._\-]{2,29}"
           required
         />
       </label>

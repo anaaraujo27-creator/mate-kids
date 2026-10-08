@@ -43,14 +43,14 @@ executar("migração e autenticação em PostgreSQL isolado", () => {
     const token = jwt.sign({ id: "legado-aluno", role: "ALUNO" }, process.env.JWT_SECRET!);
     const header = `Bearer ${token}`;
     const turmas = await request(app).get("/api/matriculas").set("Authorization", header);
-    expect(turmas.status).toBe(200); expect(turmas.body[0].id).toBe("legado-turma");
+    expect(turmas.status).toBe(200); expect(turmas.body[0].id).toBe("33333333-3333-4333-8333-333333333333");
     const r = await request(app).get("/api/resolucoes/11111111-1111-4111-8111-111111111111").set("Authorization", header);
     expect(r.status).toBe(200); expect(r.body).toMatchObject({ estado: "ABERTA", dicasUsadas: 1 });
     const u = await prisma.usuario.findUniqueOrThrow({ where: { id: "legado-aluno" } }); expect(u).toMatchObject({ xp: 250, nivel: 3 });
     expect(await prisma.tentativa.count({ where: { usuarioId: u.id } })).toBe(3);
     expect((await prisma.progresso.findFirstOrThrow({ where: { usuarioId: u.id } })).percentual).toBe(25);
     const profToken = jwt.sign({ id: "legado-prof", role: "PROFESSOR" }, process.env.JWT_SECRET!);
-    const alunos = await request(app).get("/api/turmas/legado-turma/alunos").set("Authorization", `Bearer ${profToken}`);
+    const alunos = await request(app).get("/api/turmas/33333333-3333-4333-8333-333333333333/alunos").set("Authorization", `Bearer ${profToken}`);
     expect(alunos.status).toBe(200); expect(alunos.body[0]).toMatchObject({ id: u.id, nome: u.nome, email: u.email });
   });
 });

@@ -56,6 +56,17 @@ describe("autenticação por usuário sem coleta de e-mail", () => {
     const b = await request(app).post("/api/auth/login").send({ identificador: "teste", senha: "errada" });
     expect(a.status).toBe(401); expect(b.status).toBe(401); expect(a.body).toEqual(b.body);
   });
+  it("preserva login de senha legada acima do limite novo de cadastro", async () => {
+    const senha = "x".repeat(80);
+    m.findUnique.mockResolvedValue({ id: "antigo", nomeUsuario: "legado_1", role: "ALUNO", senhaHash: await bcrypt.hash(senha, 10) });
+    expect((await request(app).post("/api/auth/login").send({ identificador: "legado_1", senha })).status).toBe(200);
+  });
+  it("falha do banco retorna JSON controlado sem revelar detalhes", async () => {
+    m.findUnique.mockRejectedValue(new Error("detalhe-privado"));
+    const r = await request(app).post("/api/auth/login").send({ identificador: "teste", senha: "senha" });
+    expect(r.status).toBe(500); expect(r.headers["content-type"]).toContain("json");
+    expect(JSON.stringify(r.body)).not.toContain("detalhe-privado");
+  });
   it.each([{}, { identificador: "", senha: "senha" }, { identificador: "teste", email: "x@example.test", senha: "senha" }, { identificador: "teste", senha: "" }])("rejeita login inválido %j", async body => {
     expect((await request(app).post("/api/auth/login").send(body)).status).toBe(400);
   });
