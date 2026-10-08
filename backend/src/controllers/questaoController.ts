@@ -5,7 +5,7 @@
 
 import { Request, Response } from "express";
 import { prisma } from "../prisma";
-import { z } from "zod";
+import { resultadosFinais } from "../services/resolucaoService";
 import { pontosBase } from "../utils/pontuacao";
 
 const ORDEM_DIFICULDADE: Record<string, number> = {
@@ -61,13 +61,12 @@ export async function listarQuestoes(req: Request, res: Response) {
       ? await prisma.tentativa.findMany({
           where: {
             usuarioId: req.usuario!.id,
+            ...resultadosFinais,
             questaoId: {
               in: idsQuestoes,
             },
           },
-          orderBy: {
-            criadoEm: "desc",
-          },
+          orderBy: [{ criadoEm: "desc" }, { id: "desc" }],
           select: {
             questaoId: true,
             acertou: true,
@@ -83,11 +82,14 @@ export async function listarQuestoes(req: Request, res: Response) {
         })
       : [];
 
-  // Usa somente as 5 tentativas mais recentes de cada conteúdo.
+  // Usa a evidência final mais recente de até 5 questões distintas por conteúdo.
   const historicoPorConteudo =
     new Map<string, HistoricoTentativa[]>();
+  const questoesConsideradas = new Set<string>();
 
   for (const tentativa of historico) {
+    if (questoesConsideradas.has(tentativa.questaoId)) continue;
+    questoesConsideradas.add(tentativa.questaoId);
     const conteudoId = tentativa.questao.conteudoId;
     const atual = historicoPorConteudo.get(conteudoId) ?? [];
 
@@ -260,136 +262,6 @@ export async function buscarQuestao(
   });
 }
 
-export async function responderQuestao(
-  req: Request,
-  res: Response
-) {
-  const id = String(req.params.id);
-
-  const dados = z.object({
-    resposta: z.string().trim().min(1, "Resposta obrigatória."),
-    dicasUsadas: z.number().int().nonnegative().default(0),
-  }).safeParse(req.body);
-
-  if (!dados.success) {
-    return res.status(400).json({ erro: "Resposta ou quantidade de dicas inválida." });
-  }
-
-  const { resposta, dicasUsadas } = dados.data;
-
-  const questao = await prisma.questao.findUnique({
-    where: { id },
-    include: {
-      dicas: {
-        orderBy: {
-          ordem: "asc",
-        },
-      },
-    },
-  });
-
-  if (!questao) {
-    return res.status(404).json({
-      erro: "Questão não encontrada.",
-    });
-  }
-
-  const acertou =
-    resposta.trim().toLowerCase() ===
-    questao.respostaCorreta.trim().toLowerCase();
-
-  if (acertou) {
-    const tentativaAnterior =
-      await prisma.tentativa.findFirst({
-        where: {
-          usuarioId: req.usuario!.id,
-          questaoId: questao.id,
-          acertou: true,
-        },
-      });
-
-    if (tentativaAnterior) {
-      const usuarioAtual =
-        await prisma.usuario.findUnique({
-          where: {
-            id: req.usuario!.id,
-          },
-          select: {
-            id: true,
-            nome: true,
-            role: true,
-            xp: true,
-            nivel: true,
-          },
-        });
-
-      return res.json({
-        acertou: true,
-        mensagem:
-          "Você já concluiu esta questão anteriormente!",
-        xpGanho: 0,
-        usuario: usuarioAtual,
-      });
-    }
-
-    await registrarTentativa(
-      req.usuario!.id,
-      questao.id,
-      true,
-      dicasUsadas
-    );
-
-    const xpGanho = calcularXp(
-      questao.dificuldade,
-      dicasUsadas
-    );
-
-    const usuarioAtualizado =
-      await concederXp(
-        req.usuario!.id,
-        xpGanho
-      );
-
-    return res.json({
-      acertou: true,
-      mensagem:
-        "Resposta correta! Muito bem.",
-      xpGanho,
-      usuario: usuarioAtualizado,
-    });
-  }
-
-  const proximaDica =
-    questao.dicas[dicasUsadas];
-
-  if (proximaDica) {
-    return res.json({
-      acertou: false,
-      dica: {
-        ordem: proximaDica.ordem,
-        texto: proximaDica.texto,
-      },
-      totalDicas:
-        questao.dicas.length,
-    });
-  }
-
-  await registrarTentativa(
-    req.usuario!.id,
-    questao.id,
-    false,
-    dicasUsadas
-  );
-
-  return res.json({
-    acertou: false,
-    explicacaoFinal:
-      questao.explicacao,
-    respostaCorreta:
-      questao.respostaCorreta,
-  });
-}
-
 function calcularDesempenho(
   tentativas: HistoricoTentativa[]
 ): number {
@@ -441,84 +313,3 @@ function calcularDificuldadeRecomendada(
   // Domínio consistente: liberar desafios difíceis.
   return "DIFICIL";
 }
-
-async function registrarTentativa(
-  usuarioId: string,
-  questaoId: string,
-  acertou: boolean,
-  dicasUsadas: number
-) {
-  await prisma.tentativa.create({
-    data: {
-      usuarioId,
-      questaoId,
-      acertou,
-      dicasUsadas,
-    },
-  });
-}
-
-function calcularXp(
-  dificuldade: string,
-  dicasUsadas: number
-) {
-  const base = pontosBase(dificuldade);
-  const penalidade = dicasUsadas * 2;
-
-  return Math.max(
-    base - penalidade,
-    5
-  );
-}
-
-async function concederXp(
-  usuarioId: string,
-  xpGanho: number
-) {
-  const usuario =
-    await prisma.usuario.update({
-      where: {
-        id: usuarioId,
-      },
-      data: {
-        xp: {
-          increment: xpGanho,
-        },
-      },
-    });
-
-  const novoNivel =
-    Math.floor(
-      usuario.xp / 100
-    ) + 1;
-
-  if (
-    novoNivel !==
-    usuario.nivel
-  ) {
-    return await prisma.usuario.update({
-      where: {
-        id: usuarioId,
-      },
-      data: {
-        nivel: novoNivel,
-      },
-      select: {
-        id: true,
-        nome: true,
-        role: true,
-        xp: true,
-        nivel: true,
-      },
-    });
-  }
-
-  return {
-    id: usuario.id,
-    nome: usuario.nome,
-    role: usuario.role,
-    xp: usuario.xp,
-    nivel: usuario.nivel,
-  };
-}
-

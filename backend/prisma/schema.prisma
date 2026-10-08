@@ -49,6 +49,7 @@ model Usuario {
   conquistas        ConquistaUsuario[]
   turmasLecionadas  Turma[]            @relation("ProfessorTurmas")
   matriculas        Matricula[]
+  resolucoes        Resolucao[]
 }
 
 // -------------------- CONTEÚDO --------------------
@@ -81,6 +82,7 @@ model Questao {
 
   dicas      Dica[]
   tentativas Tentativa[]
+  resolucoes Resolucao[]
 }
 
 // -------------------- DICA --------------------
@@ -108,6 +110,14 @@ model Tentativa {
   acertou     Boolean
   dicasUsadas Int      @default(0)
   criadoEm    DateTime @default(now())
+  resolucaoId String?
+  resolucao   Resolucao? @relation(fields: [resolucaoId], references: [id], onDelete: Restrict)
+  ordem        Int?
+  requisicaoId String?
+  resultado    Json?
+
+  @@unique([resolucaoId, ordem])
+  @@unique([resolucaoId, requisicaoId])
 }
 
 // -------------------- PROGRESSO --------------------
@@ -169,4 +179,26 @@ model Matricula {
   aluno    Usuario @relation(fields: [alunoId], references: [id])
 
   @@unique([turmaId, alunoId])
+}
+
+
+enum EstadoResolucao {
+  ABERTA
+  ACERTO
+  SEM_ACERTO
+}
+
+model Resolucao {
+  id          String          @id @default(uuid())
+  usuarioId   String
+  usuario     Usuario         @relation(fields: [usuarioId], references: [id])
+  questaoId   String
+  questao     Questao          @relation(fields: [questaoId], references: [id])
+  estado      EstadoResolucao @default(ABERTA)
+  dicasUsadas Int             @default(0)
+  iniciadaEm  DateTime        @default(now())
+  encerradaEm DateTime?
+  tentativas  Tentativa[]
+
+  @@index([usuarioId, questaoId, estado])
 }

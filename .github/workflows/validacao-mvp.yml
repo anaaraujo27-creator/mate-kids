@@ -1,0 +1,54 @@
+name: Validação isolada do MVP
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: teste
+          POSTGRES_PASSWORD: senha_apenas_teste
+          POSTGRES_DB: mate_kids_pr6_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U teste -d mate_kids_pr6_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      MATE_KIDS_ISOLATED_PG: "1"
+      JWT_SECRET: segredo_exclusivo_de_teste
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Configurar somente o banco descartável
+        env:
+          TEST_PG_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          echo "DATABASE_URL=postgresql://teste:senha_apenas_teste@127.0.0.1:${TEST_PG_PORT}/mate_kids_pr6_test" >> "$GITHUB_ENV"
+          echo "MATE_KIDS_TEST_DATABASE_URL=postgresql://teste:senha_apenas_teste@127.0.0.1:${TEST_PG_PORT}/mate_kids_pr6_test" >> "$GITHUB_ENV"
+      - name: Instalar dependências existentes
+        run: npm ci --prefix backend && npm ci --prefix frontend
+      - name: Validar migração com dados legados
+        working-directory: backend
+        run: bash tests/migracao-legado.sh
+      - name: Validar e gerar Prisma
+        working-directory: backend
+        run: npx prisma validate && npx prisma generate
+      - name: Seis testes PostgreSQL reais
+        working-directory: backend
+        run: npm test -- --run tests/resolucoes.postgres.test.ts
+      - name: Regressão completa
+        working-directory: backend
+        run: npm test -- --run
+      - name: Builds
+        run: npm run build --prefix backend && npm run build --prefix frontend
