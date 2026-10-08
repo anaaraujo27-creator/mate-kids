@@ -8,6 +8,7 @@ import { api } from "../services/api";
 export interface Usuario {
   id: string;
   nome: string;
+  nomeUsuario?: string;
   role: "ALUNO" | "PROFESSOR";
   xp?: number;
   nivel?: number;
@@ -15,7 +16,7 @@ export interface Usuario {
 
 interface AuthContextType {
   usuario: Usuario | null;
-  entrar: (email: string, senha: string) => Promise<Usuario>;
+  entrar: (identificador: string, senha: string) => Promise<Usuario>;
   sair: () => void;
   atualizarUsuario: (usuario: Usuario) => void;
 }
@@ -29,8 +30,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return salvo ? JSON.parse(salvo) : null;
   });
 
-  async function entrar(email: string, senha: string) {
-    const resposta = await api.login(email, senha);
+  async function entrar(identificador: string, senha: string) {
+    const resposta = await api.login(identificador, senha);
 
     localStorage.setItem("@plataforma:token", resposta.token);
     localStorage.setItem(

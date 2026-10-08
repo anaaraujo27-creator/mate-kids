@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
 export function Login() {
-  const [email, setEmail] = useState("");
+  const [identificador, setIdentificador] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
 
@@ -15,7 +15,7 @@ export function Login() {
     setErro(null);
 
     try {
-      const usuario = await entrar(email, senha);
+      const usuario = await entrar(identificador, senha);
       navigate(usuario.role === "PROFESSOR" ? "/professor" : "/aluno");
     } catch (err) {
       setErro((err as Error).message);
@@ -75,14 +75,15 @@ export function Login() {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">
-                E-mail
+                Usuário ou e-mail antigo
               </label>
 
               <input
-                type="email"
-                placeholder="Digite seu e-mail"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="text"
+                autoComplete="username"
+                placeholder="Digite seu usuário ou e-mail antigo"
+                value={identificador}
+                onChange={(e) => setIdentificador(e.target.value)}
                 required
                 className="w-full px-4 py-3 rounded-xl border border-slate-300 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition"
               />

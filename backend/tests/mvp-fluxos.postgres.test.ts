@@ -13,12 +13,12 @@ executar("MVP completo com dados reais em PostgreSQL isolado", () => {
   const ids: string[] = [], turmas: string[] = [];
   const senha = "somente-teste-123";
   async function conta(role = "ALUNO") {
-    const email = `${randomUUID()}@example.test`;
-    const cadastro = await request(app).post("/api/auth/cadastro").send({ nome: `Teste ${role}`, email, senha, role });
+    const nomeUsuario = `teste_${randomUUID().replace(/-/g, "").slice(0, 20)}`;
+    const cadastro = await request(app).post("/api/auth/cadastro").send({ nome: `Teste ${role}`, nomeUsuario, senha, role });
     expect(cadastro.status).toBe(201); ids.push(cadastro.body.usuario.id);
-    const login = await request(app).post("/api/auth/login").send({ email, senha });
+    const login = await request(app).post("/api/auth/login").send({ identificador: nomeUsuario, senha });
     expect(login.status).toBe(200); expect(login.body.usuario.role).toBe(role);
-    return { id: cadastro.body.usuario.id, email, token: login.body.token };
+    return { id: cadastro.body.usuario.id, nomeUsuario, token: login.body.token };
   }
   const autorizar = (req: any, conta: any) => req.set("Authorization", `Bearer ${conta.token}`);
   const lista = async (a: any) => (await autorizar(request(app).get("/api/questoes?conteudo=Frações"), a)).body;
@@ -57,9 +57,9 @@ executar("MVP completo com dados reais em PostgreSQL isolado", () => {
       const a = await conta(role);
       const registro = await prisma.usuario.findUniqueOrThrow({ where: { id: a.id } });
       expect(registro.senhaHash).not.toBe(senha);
-      const repetido = await request(app).post("/api/auth/cadastro").send({ nome: "Teste", email: a.email, senha, role });
+      const repetido = await request(app).post("/api/auth/cadastro").send({ nome: "Teste", nomeUsuario: a.nomeUsuario, senha, role });
       expect(repetido.status).toBe(409);
-      const errado = await request(app).post("/api/auth/login").send({ email: a.email, senha: "errada" });
+      const errado = await request(app).post("/api/auth/login").send({ identificador: a.nomeUsuario, senha: "errada" });
       expect(errado.status).toBe(401); expect(errado.headers["content-type"]).toContain("json");
     }
     expect((await request(app).post("/api/auth/cadastro").send({})).status).toBe(400);
