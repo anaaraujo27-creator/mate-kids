@@ -52,3 +52,21 @@ jobs:
         run: npm test -- --run
       - name: Builds
         run: npm run build --prefix backend && npm run build --prefix frontend
+      - name: Instalar navegador somente no diretório temporário do runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mate-kids-browser" --no-save playwright@1.56.1
+          "$RUNNER_TEMP/mate-kids-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Fluxos reais no navegador e proxy Vite
+        run: |
+          node backend/dist/prisma/seed-fracoes.js
+          npm start --prefix backend > "$RUNNER_TEMP/mate-kids-backend.log" 2>&1 &
+          backend_pid=$!
+          npm run dev --prefix frontend -- --host 127.0.0.1 --port 5173 --strictPort > "$RUNNER_TEMP/mate-kids-vite.log" 2>&1 &
+          frontend_pid=$!
+          trap 'kill "$backend_pid" "$frontend_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173/api/saude >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:5173/api/saude
+          MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/mvp-browser.cjs
