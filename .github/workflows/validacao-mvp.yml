@@ -21,8 +21,6 @@ jobs:
           --health-cmd "pg_isready -U teste -d mate_kids_pr6_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://teste:senha_apenas_teste@127.0.0.1:${{ job.services.postgres.ports[5432] }}/mate_kids_pr6_test
-      MATE_KIDS_TEST_DATABASE_URL: postgresql://teste:senha_apenas_teste@127.0.0.1:${{ job.services.postgres.ports[5432] }}/mate_kids_pr6_test
       MATE_KIDS_ISOLATED_PG: "1"
       JWT_SECRET: segredo_exclusivo_de_teste
     steps:
@@ -32,6 +30,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Configurar somente o banco descartável
+        env:
+          TEST_PG_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          echo "DATABASE_URL=postgresql://teste:senha_apenas_teste@127.0.0.1:${TEST_PG_PORT}/mate_kids_pr6_test" >> "$GITHUB_ENV"
+          echo "MATE_KIDS_TEST_DATABASE_URL=postgresql://teste:senha_apenas_teste@127.0.0.1:${TEST_PG_PORT}/mate_kids_pr6_test" >> "$GITHUB_ENV"
       - name: Instalar dependências existentes
         run: npm ci --prefix backend && npm ci --prefix frontend
       - name: Validar migração com dados legados
