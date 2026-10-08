@@ -44,7 +44,7 @@ describe("QuestaoInterativa: recuperação de conflito", () => {
   it("api.ts preserva status e mensagem reais do HTTP 409", async () => {
     const fonte = readFileSync(resolve(__dirname, "../../frontend/src/services/api.ts"), "utf8");
     const compilado = ts.transpileModule(fonte, { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS } }).outputText;
-    const exports: any = {}, fetch = vi.fn().mockResolvedValue({ ok: false, status: 409, json: async () => ({ erro: "Resolução encerrada." }) });
+    const exports: any = {}, fetch = vi.fn().mockResolvedValue({ ok: false, status: 409, text: async () => JSON.stringify({ erro: "Resolução encerrada." }) });
     new Function("exports", "fetch", "localStorage", compilado)(exports, fetch, { getItem: () => "token-teste" });
     const erro = await exports.api.responderResolucao("r1", "7", "req1").catch((e: any) => e);
     expect(erro).toBeInstanceOf(exports.ErroApi); expect(erro.status).toBe(409);

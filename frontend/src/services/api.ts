@@ -16,7 +16,9 @@ async function requisicao(
 ) {
   const token = pegarToken();
 
-  const resposta = await fetch(`${BASE_URL}${caminho}`, {
+  let resposta: Response;
+  try {
+    resposta = await fetch(`${BASE_URL}${caminho}`, {
     ...opcoes,
     headers: {
       "Content-Type": "application/json",
@@ -25,12 +27,22 @@ async function requisicao(
         : {}),
       ...opcoes.headers,
     },
-  });
+    });
+  } catch {
+    throw new ErroApi("Não foi possível conectar ao serviço. Verifique sua conexão e tente novamente.", 0);
+  }
 
-  const dados = await resposta.json();
+  let dados;
+  try {
+    dados = JSON.parse(await resposta.text());
+    if (dados === null || typeof dados !== "object") throw new Error();
+  } catch {
+    // Não mostra HTML ou detalhes internos recebidos de proxy/servidor.
+    throw new ErroApi("O serviço retornou uma resposta inesperada. Tente novamente; se continuar, avise o responsável.", resposta.status);
+  }
 
   if (!resposta.ok) {
-    throw new ErroApi(dados.erro || "Erro na requisição.", resposta.status);
+    throw new ErroApi(typeof dados.erro === "string" ? dados.erro : "Não foi possível concluir a solicitação.", resposta.status);
   }
 
   return dados;
@@ -72,8 +84,8 @@ export const api = {
       body: JSON.stringify({ email, senha }),
     }),
 
-  listarQuestoes: () =>
-    requisicao("/questoes"),
+  listarQuestoes: (conteudo?: string) =>
+    requisicao(`/questoes${conteudo ? `?conteudo=${encodeURIComponent(conteudo)}` : ""}`),
 
   cadastrar: (dados: {
     nome: string;

@@ -1,4 +1,4 @@
-import express from "express";
+import express, { ErrorRequestHandler } from "express";
 import cors from "cors";
 
 import authRoutes from "./routes/authRoutes";
@@ -26,3 +26,16 @@ app.use("/api/resolucoes", resolucaoRoutes);
 app.get("/api/saude", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+app.use("/api", (_req, res) => {
+  res.status(404).json({ erro: "Recurso não encontrado." });
+});
+
+const tratarErro: ErrorRequestHandler = (erro, _req, res, _next) => {
+  const entradaInvalida = erro?.type === "entity.parse.failed";
+  if (!entradaInvalida) console.error("Falha ao processar requisição da API.");
+  res.status(entradaInvalida ? 400 : 500).json({
+    erro: entradaInvalida ? "Dados inválidos na requisição." : "Não foi possível concluir a solicitação. Tente novamente.",
+  });
+};
+app.use(tratarErro);

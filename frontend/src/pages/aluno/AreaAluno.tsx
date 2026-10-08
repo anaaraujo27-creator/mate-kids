@@ -1,5 +1,6 @@
 import { NavegacaoAutenticada } from "../../components/NavegacaoAutenticada";
 import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { api } from "../../services/api";
 import { QuestaoInterativa } from "../../QuestaoInterativa";
@@ -17,6 +18,8 @@ interface Questao {
 
 export function AreaAluno() {
   const { usuario } = useAuth();
+  const [parametros] = useSearchParams();
+  const conteudo = parametros.get("conteudo") || undefined;
 
   const [questoes, setQuestoes] = useState<Questao[]>([]);
   const [questaoAtual, setQuestaoAtual] = useState<Questao | null>(null);
@@ -26,20 +29,24 @@ export function AreaAluno() {
   const [erro, setErro] = useState<string | null>(null);
 
   async function carregarQuestoes(): Promise<Questao[]> {
-    const resposta = await api.listarQuestoes();
-    setQuestoes(resposta);
-    return resposta;
+    return api.listarQuestoes(conteudo);
   }
 
   useEffect(() => {
+    let ativo = true;
     async function iniciar() {
       try {
         setCarregando(true);
         setErro(null);
+        setNumeroDesafio(1);
+        setQuestaoAtual(null);
 
         const resposta = await carregarQuestoes();
+        if (!ativo) return;
+        setQuestoes(resposta);
         setQuestaoAtual(resposta[0] ?? null);
       } catch (err) {
+        if (!ativo) return;
         console.error("Erro ao carregar questões:", err);
         setErro(
           err instanceof Error
@@ -47,12 +54,13 @@ export function AreaAluno() {
             : "Não foi possível carregar as questões."
         );
       } finally {
-        setCarregando(false);
+        if (ativo) setCarregando(false);
       }
     }
 
     iniciar();
-  }, []);
+    return () => { ativo = false; };
+  }, [conteudo]);
 
   async function proximaQuestao() {
     try {
@@ -60,6 +68,7 @@ export function AreaAluno() {
       setErro(null);
 
       const resposta = await carregarQuestoes();
+      setQuestoes(resposta);
 
       if (resposta.length === 0) {
         setQuestaoAtual(null);
@@ -124,6 +133,10 @@ export function AreaAluno() {
           >
             O Mate Kids adapta os desafios ao seu desempenho.
           </p>
+          <div className="home-botoes">
+            <Link className="botao-principal" to="/aluno?conteudo=Frações">Estudar Frações</Link>
+            {conteudo && <Link className="botao-secundario" to="/aluno">Todos os conteúdos</Link>}
+          </div>
         </div>
 
         <div className="resumo-gamificacao">
@@ -242,4 +255,3 @@ export function AreaAluno() {
     </div>
   );
 }
-
