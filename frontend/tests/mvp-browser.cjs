@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { chromium } = require(process.env.MATE_KIDS_PLAYWRIGHT_MODULE || 'playwright');
 const { questoesFracoes } = require('../../backend/dist/prisma/fracoes.js');
-const base = 'http://127.0.0.1:5173';
+const base = process.env.MATE_KIDS_BROWSER_URL || 'http://127.0.0.1:5173';
 const senha = 'apenas-teste-123';
 async function aguardarTexto(page, texto) {
   await page.getByText(texto, { exact: false }).first().waitFor({ state: 'visible' });

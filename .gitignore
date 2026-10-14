@@ -3,3 +3,10 @@ dist/
 .env
 *.env
 .sidecar/
+
+
+.env.*
+*.pem
+*.key
+*.sql.gz
+*.dump
