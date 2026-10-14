@@ -9,7 +9,11 @@
 import "dotenv/config";
 import { app } from "./app";
 
-const PORTA = process.env.PORT || 3333;
-app.listen(PORTA, () => {
-  console.log(`Servidor rodando em http://localhost:${PORTA}`);
+import { portaServidor, validarProducao } from "./config/producao";
+
+if (process.env.NODE_ENV === "production") validarProducao();
+const PORTA = portaServidor();
+app.listen(PORTA, "0.0.0.0", () => {
+  console.log(`Servidor iniciado na porta ${PORTA}`);
 });
+

@@ -1,0 +1,22 @@
+# Modelo revisável; não cria serviços até alguém aplicar no painel.
+services:
+  - type: web
+    name: mate-kids-demo
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: bash scripts/build-producao.sh
+    startCommand: npm start --prefix backend
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+# PostgreSQL é escolhido manualmente: projeto Neon NOVO, sem importar dados de alunos.
+# Não há comando de migração ou seed automático.
