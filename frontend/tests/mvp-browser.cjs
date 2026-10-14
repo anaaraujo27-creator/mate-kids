@@ -5,6 +5,7 @@ const { chromium } = require(process.env.MATE_KIDS_PLAYWRIGHT_MODULE || 'playwri
 const { questoesFracoes } = require('../../backend/dist/prisma/fracoes.js');
 const base = process.env.MATE_KIDS_BROWSER_URL || 'http://127.0.0.1:5173';
 const senha = 'apenas-teste-123';
+const largura = Number(process.env.MATE_KIDS_VIEWPORT_WIDTH || 390);
 async function aguardarTexto(page, texto) {
   await page.getByText(texto, { exact: false }).first().waitFor({ state: 'visible' });
 }
@@ -13,7 +14,7 @@ async function aguardarTexto(page, texto) {
   try {
     const paginas = [];
     for (const [nome, perfil] of [['Professor navegador', 'PROFESSOR'], ['Aluno A navegador', 'ALUNO'], ['Aluno B navegador', 'ALUNO']]) {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const context = await browser.newContext({ viewport: { width: largura, height: largura > 600 ? 900 : 844 } });
       const page = await context.newPage(); paginas.push(page);
       await page.goto(`${base}/cadastro`);
       await page.getByLabel('Nome', { exact: true }).fill(nome);

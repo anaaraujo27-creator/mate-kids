@@ -89,4 +89,5 @@ jobs:
           done
           node scripts/smoke-producao.cjs
           MATE_KIDS_BROWSER_URL=http://127.0.0.1:3334 MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/mvp-browser.cjs
+          MATE_KIDS_VIEWPORT_WIDTH=1366 MATE_KIDS_BROWSER_URL=http://127.0.0.1:3334 MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/mvp-browser.cjs
           node scripts/smoke-limites-auth.cjs
