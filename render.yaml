@@ -14,6 +14,9 @@ services:
         value: "22"
       - key: NODE_ENV
         value: production
+      # Uma borda Render; confirmar cabeçalhos/IP antes de liberar o link.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL

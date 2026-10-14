@@ -65,7 +65,7 @@ export interface Turma {
   professorId: string;
 }
 
-export interface AlunoMatriculado { id: string; nome: string; email: string; }
+export interface AlunoMatriculado { id: string; nome: string; email: string | null; }
 
 export const api = {
   minhasTurmas: (): Promise<Turma[]> => requisicao("/matriculas"),
@@ -78,10 +78,10 @@ export const api = {
   }),
   buscarTurma: (id: string): Promise<Turma> => requisicao(`/turmas/${encodeURIComponent(id)}`),
 
-  login: (email: string, senha: string) =>
+  login: (identificador: string, senha: string) =>
     requisicao("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, senha }),
+      body: JSON.stringify({ identificador, senha }),
     }),
 
   listarQuestoes: (conteudo?: string) =>
@@ -89,7 +89,7 @@ export const api = {
 
   cadastrar: (dados: {
     nome: string;
-    email: string;
+    nomeUsuario: string;
     senha: string;
     role: string;
   }) =>

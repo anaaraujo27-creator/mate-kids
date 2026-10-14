@@ -4,7 +4,7 @@ import { api } from "../services/api";
 
 export function Cadastro() {
   const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
+  const [nomeUsuario, setNomeUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [role, setRole] = useState<"ALUNO" | "PROFESSOR">("ALUNO");
   const [erro, setErro] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export function Cadastro() {
     try {
       await api.cadastrar({
         nome,
-        email,
+        nomeUsuario,
         senha,
         role,
       });
@@ -62,12 +62,16 @@ export function Cadastro() {
       </label>
 
       <label>
-        E-mail
+        Usuário
         <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Digite seu e-mail"
+          type="text"
+          value={nomeUsuario}
+          onChange={(e) => setNomeUsuario(e.target.value)}
+          placeholder="Digite seu usuário"
+          autoComplete="username"
+          minLength={3}
+          maxLength={30}
+          pattern="[A-Za-z][A-Za-z0-9._\-]{2,29}"
           required
         />
       </label>

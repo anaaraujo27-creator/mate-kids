@@ -36,7 +36,8 @@ enum Dificuldade {
 model Usuario {
   id         String   @id @default(uuid())
   nome       String
-  email      String   @unique
+  nomeUsuario String  @unique
+  email      String?  @unique
   senhaHash  String
   role       Role
   xp         Int      @default(0)

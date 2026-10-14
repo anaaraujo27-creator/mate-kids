@@ -17,8 +17,8 @@ async function aguardarTexto(page, texto) {
       const page = await context.newPage(); paginas.push(page);
       await page.goto(`${base}/cadastro`);
       await page.getByLabel('Nome', { exact: true }).fill(nome);
-      const email = `${randomUUID()}@example.test`;
-      await page.getByLabel('E-mail', { exact: true }).fill(email);
+      const nomeUsuario = `teste_${randomUUID().replace(/-/g, "").slice(0, 20)}`;
+      await page.getByLabel('Usuário', { exact: true }).fill(nomeUsuario);
       await page.getByLabel('Senha', { exact: true }).fill(senha);
       if (perfil === 'PROFESSOR') await page.getByRole('radio', { name: 'Sou professor' }).check();
       if (perfil === 'PROFESSOR') {
@@ -34,7 +34,7 @@ async function aguardarTexto(page, texto) {
       const cadastro = await respostaCadastro;
       assert.equal(cadastro.status(), 201); assert(cadastro.headers()['content-type'].includes('json'));
       await page.waitForURL('**/login');
-      await page.getByPlaceholder('Digite seu e-mail').fill(email);
+      await page.getByPlaceholder('Digite seu usuário ou e-mail antigo').fill(nomeUsuario);
       await page.getByPlaceholder('Digite sua senha').fill(senha);
       await page.getByRole('button', { name: 'Entrar 🚀', exact: true }).click();
       await page.waitForURL(perfil === 'PROFESSOR' ? '**/professor' : '**/aluno');

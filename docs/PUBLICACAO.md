@@ -1,6 +1,6 @@
 # Publicação do Mate Kids para demonstração do TCO
 
-Estado analisado em 14/10/2026: main `c4431656bd093b645ec29cccedd3b4f1bf9c261b`; PR #8 (usuário/senha sem e-mail) pendente. Este PR de publicação parte da main e não integra o #8. Não modifica Login/Cadastro, CSS, schema, conteúdos ou regras pedagógicas. Não cria serviços, não publica o aplicativo e não migra banco existente.
+Estado analisado em 14/10/2026: main `c4431656bd093b645ec29cccedd3b4f1bf9c261b`; PRs #8 e #9 pendentes. A branch integrada incorpora os dois para revisão, sem merge na main. Não modifica Login/Cadastro, CSS, schema, conteúdos ou regras pedagógicas. Não cria serviços, não publica o aplicativo e não migra banco existente.
 
 ## Hospedagem recomendada
 
@@ -18,7 +18,7 @@ Referências consultadas: [Render Free](https://render.com/docs/free), [preços]
 
 Antes de atualizar o Codespaces, faça cópias locais de `frontend/src/index.css` e `frontend/src/pages/Cadastro.tsx` e examine `git status`/`git diff`. Não use reset, clean ou substituição integral desses arquivos. As personalizações não publicadas não são acessíveis a este PR e NÃO irão para o site enquanto não forem enviadas ao GitHub. É necessário revisá-las e salvá-las em commit/PR separado antes de publicar a versão visual desejada.
 
-Revise/aprove o PR #8 separadamente se a apresentação deve usar usuário/senha sem e-mail. Este PR não o fecha, integra ou substitui. Os arquivos de aplicação deste PR não se sobrepõem aos do #8; depois da integração autorizada, executar novamente toda a CI e o fluxo de cadastro/login da versão combinada. O teste de navegador aceita tanto a URL de Vite quanto a URL de produção. Não publique uma branch antiga por engano.
+A versão combinada incorpora o conteúdo dos PRs #8/#9 sem fechar ou alterar os originais. Revisar a versão integrada e as personalizações antes de autorizar integração na main; não aplicar os mesmos patches novamente depois. O teste de navegador aceita tanto a URL de Vite quanto a URL de produção. Não publique uma branch antiga por engano.
 
 ## 2. Criar um banco separado, manualmente
 
@@ -70,7 +70,7 @@ O script instala pelos lockfiles com dependências de build, gera Prisma, compil
 
 Gerar segredo localmente com `node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))'` e copiar somente para o painel de secrets. No Blueprint, `generateValue: true` gera 256 bits sem incluir o valor no repositório. Trocar JWT_SECRET invalida tokens existentes; não copiar segredo de desenvolvimento para o público. Nenhuma variável VITE_ é necessária. [Vite incorpora VITE_ ao bundle](https://vite.dev/guide/env-and-mode).
 
-CORS aceita somente a origem pública configurada. Requisições de outra origem recebem 403 JSON; chamadas sem Origin continuam sujeitas à autenticação/perfil normal. CORS não substitui autorização e não bloqueia clientes curl. O serviço mantém `trust proxy` desativado; não confiar genericamente em X-Forwarded-For. Render termina HTTPS e redireciona HTTP; custom domain precisa atualizar PUBLIC_ORIGIN. Usar um único domínio canônico.
+CORS aceita somente a origem pública configurada. Requisições de outra origem recebem 403 JSON; chamadas sem Origin continuam sujeitas à autenticação/perfil normal. CORS não substitui autorização e não bloqueia clientes curl. TRUST_PROXY_HOPS=0 é padrão direto; no Render o modelo usa 1, apenas porque o serviço deve ser acessível somente pela borda gerenciada. Confirmar a topologia e que a borda sobrescreve/acrescenta o IP real antes de abrir o link. Nunca usar trust proxy=true; prefixos X-Forwarded-For fornecidos pelo cliente não devem definir sua identidade. Render termina HTTPS e redireciona HTTP; custom domain precisa atualizar PUBLIC_ORIGIN. Usar um único domínio canônico.
 
 ## 5. Criar o serviço manualmente no Render
 
@@ -104,6 +104,8 @@ Após revisão/integração autorizada dos PRs e preservação do visual:
 
 Ver [DEPENDENCIAS-SEGURANCA.md](DEPENDENCIAS-SEGURANCA.md) para o resultado do npm audit, correções e alertas restantes. Não houve atualização grande de framework nem declaração de ausência total de vulnerabilidades.
 
-Este é um MVP para demonstração com dados fictícios, não uma liberação para receber alunos reais. Ainda é necessário tratar proteção contra abuso/força bruta dos endpoints de autenticação (sem rate limiting atualmente), política de dados/consentimento, monitoramento/backup e atualização planejada das dependências antes de uso público contínuo. JWT segue em localStorage; CSP/escape React ajudam, mas não eliminam todo risco de XSS. CSP permite estilos inline necessários ao visual, mas não scripts inline. O seed usa correção textual de frações e não reconhece toda fração equivalente; professor vê turma/alunos, não análise de desempenho.
+Este é um MVP para demonstração com dados fictícios, não uma liberação para receber alunos reais. Ainda é necessário tratar proteção contra ataques distribuídos e store compartilhado para múltiplas instâncias, política de dados/consentimento, monitoramento/backup e atualização planejada das dependências antes de uso público contínuo. JWT segue em localStorage; CSP/escape React ajudam, mas não eliminam todo risco de XSS. CSP permite estilos inline necessários ao visual, mas não scripts inline. O seed usa correção textual de frações e não reconhece toda fração equivalente; professor vê turma/alunos, não análise de desempenho.
 
 Nenhum teste local/CI substitui conferir o serviço real, URL, banco novo, TLS e visual no provedor. Nada deste PR autoriza migração no banco atual ou publicação de dados reais.
+
+A versão combinada adiciona express-rate-limit 8.7.1: 20 falhas de login por IP, 10 por identificador e 10 tentativas de cadastro por IP, em 15 minutos. Login bem-sucedido não consome orçamento de falhas. Retorna 429 JSON/Retry-After antes de bcrypt/criação quando excedido. Questões e demais rotas não usam esse limite. Contadores ficam em memória e reiniciam junto com o serviço; aliases legados e usuário são identificadores distintos, não um bloqueio persistente de conta. Em uma escola com IP compartilhado, os usuários compartilham orçamento de IP; revisar limites para uso contínuo.

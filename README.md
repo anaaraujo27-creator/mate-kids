@@ -73,8 +73,8 @@ API responde `401 Unauthorized`.
 
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/api/auth/cadastro` | Cria um usuário (`nome`, `email`, `senha`, `role`: `ALUNO` ou `PROFESSOR`) |
-| POST | `/api/auth/login` | Retorna `{ usuario, token }` |
+| POST | `/api/auth/cadastro` | Cria um usuário (`nome`, `nomeUsuario`, `senha`, `role`: `ALUNO` ou `PROFESSOR`) |
+| POST | `/api/auth/login` | Recebe `identificador` (usuário ou e-mail legado) e `senha`; retorna `{ usuario, token }` |
 
 ### Questões
 
@@ -176,3 +176,6 @@ vez, são:
 6. Área do professor completa (lista de alunos, gráficos com Recharts)
 7. Dashboard do aluno com gráficos de desempenho
 8. Estilização final (Tailwind, responsividade, acessibilidade)
+
+
+Cadastro sem e-mail obrigatório e migração de contas existentes: [guia de autenticação](docs/AUTENTICACAO-USUARIO.md).

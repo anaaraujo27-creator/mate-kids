@@ -3,6 +3,7 @@ import cors from "cors";
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
 import { origemPublica } from "./config/producao";
+import { criarLimitesAuth, saltosProxy } from "./middlewares/limiteAuth";
 
 import authRoutes from "./routes/authRoutes";
 import questaoRoutes from "./routes/questaoRoutes";
@@ -34,6 +35,13 @@ app.use((req, res, next) => {
 app.use(cors({ origin: producao ? origem : true }));
 app.use(express.json());
 
+app.use("/api", (_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
+if (process.env.NODE_ENV !== "test") {
+  app.set("trust proxy", saltosProxy());
+  const limites = criarLimitesAuth();
+  app.use("/api/auth/login", ...limites.login);
+  app.use("/api/auth/cadastro", limites.cadastro);
+}
 app.use("/api/auth", authRoutes);
 app.use("/api/questoes", questaoRoutes);
 app.use("/api/progresso", progressoRoutes);
