@@ -1,5 +1,7 @@
 # Publicação do Mate Kids para demonstração do TCO
 
+Atualização de 21/10/2026: o PR #10 agora contém o visual recuperado dos anexos de Login/Cadastro/CSS e as duas logos separadas do original, descritos em VISUAL-PRESERVADO.md. A etapa de recuperação abaixo já foi realizada nesta branch; ainda não houve merge ou deploy.
+
 Estado analisado em 14/10/2026: main `c4431656bd093b645ec29cccedd3b4f1bf9c261b`; PRs #8 e #9 pendentes. A branch integrada incorpora os dois para revisão, sem merge na main. Não modifica Login/Cadastro, CSS, schema, conteúdos ou regras pedagógicas. Não cria serviços, não publica o aplicativo e não migra banco existente.
 
 ## Hospedagem recomendada

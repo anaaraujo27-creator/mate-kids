@@ -1,5 +1,7 @@
 # Relatório técnico da versão integrada
 
+Atualização visual de 21/10/2026: os anexos personalizados foram recuperados. O PR #10 acrescenta teste visual e capturas de Home/Login/Cadastro em celular e desktop; consulte VISUAL-PRESERVADO.md e a execução do commit mais recente para o resultado final. O registro inicial abaixo permanece como histórico, não como comprovação de um deploy.
+
 Primeira validação conjunta: commit c871bafa83841a2d8e08396f1e01feaca5d179f8; [execução aprovada](https://github.com/anaaraujo27-creator/mate-kids/actions/runs/38559148759). Resultados executados, não estimados:
 
 | Verificação | Resultado |

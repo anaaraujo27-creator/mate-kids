@@ -5,7 +5,7 @@ export function Home() {
     <div className="pagina-home">
       <header className="home-header">
         <img
-          src="/logo-mate-kids.png"
+          src="/logo-mate-kids-completa.png"
           alt="Mate Kids - Aprender matemática pode ser divertido!"
           className="home-logo"
         />

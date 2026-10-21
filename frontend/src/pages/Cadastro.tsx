@@ -51,7 +51,7 @@ export function Cadastro() {
 
       <div className="cadastro-conteudo">
         <img
-          src="/logo-mate-kids.png"
+          src="/logo-mate-kids-completa.png"
           alt="Mate Kids"
           className="logo-cadastro"
         />

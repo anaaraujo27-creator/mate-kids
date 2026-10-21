@@ -30,15 +30,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Inspecionar logo original do repositório
-        run: |
-          node - <<'JS'
-          const fs = require('node:fs');
-          const png = fs.readFileSync('frontend/public/logo-mate-kids.png');
-          console.log('LOGO_ORIGINAL_INFO:' + JSON.stringify({ width: png.readUInt32BE(16), height: png.readUInt32BE(20), bytes: png.length }));
-          const base64 = png.toString('base64');
-          for (let i = 0; i < base64.length; i += 48000) console.log('LOGO_ORIGINAL_PART:' + i + ':' + base64.slice(i, i + 48000));
-          JS
       - name: Configurar somente o banco descartável
         env:
           TEST_PG_PORT: ${{ job.services.postgres.ports[5432] }}
@@ -100,3 +91,10 @@ jobs:
           MATE_KIDS_BROWSER_URL=http://127.0.0.1:3334 MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/mvp-browser.cjs
           MATE_KIDS_VIEWPORT_WIDTH=1366 MATE_KIDS_BROWSER_URL=http://127.0.0.1:3334 MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/mvp-browser.cjs
           node scripts/smoke-limites-auth.cjs
+          MATE_KIDS_VISUAL_DIR="$RUNNER_TEMP/mate-kids-visual" MATE_KIDS_BROWSER_URL=http://127.0.0.1:3334 MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/visual-browser.cjs
+      - name: Capturas das páginas públicas em celular e computador
+        uses: actions/upload-artifact@v4
+        with:
+          name: mate-kids-visual
+          path: ${{ runner.temp }}/mate-kids-visual
+          retention-days: 7

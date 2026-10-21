@@ -29,7 +29,7 @@ export function Login() {
         {/* Lado da apresentação */}
         <div className="hidden md:flex flex-col justify-center items-center text-center p-10 bg-gradient-to-br from-purple-600 to-blue-500 text-white">
           <img
-            src="/logo-mate-kids.png"
+            src="/logo-mate-kids-completa.png"
             alt="Mate Kids"
             className="w-72 mb-8 rounded-2xl"
           />
@@ -55,7 +55,7 @@ export function Login() {
         <div className="p-8 md:p-12 flex flex-col justify-center">
           <div className="md:hidden flex justify-center mb-6">
             <img
-              src="/logo-mate-kids.png"
+              src="/logo-mate-kids-completa.png"
               alt="Mate Kids"
               className="w-56"
             />

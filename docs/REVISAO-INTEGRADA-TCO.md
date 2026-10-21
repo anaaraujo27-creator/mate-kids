@@ -1,5 +1,7 @@
 # Versão integrada para revisão do TCO
 
+Atualização de 21/10/2026: Login, Cadastro e CSS personalizados foram recuperados dos anexos e integrados nesta mesma branch. Consulte VISUAL-PRESERVADO.md. A recuperação descrita abaixo registra o procedimento anterior, já concluído; não é mais um bloqueador. Render exige confirmação do workspace e Neon ainda precisa de conexão antes da publicação autorizada.
+
 Esta branch incorpora PR #8 (`fb3ac8f0f7ec153cb5ff4f3731d3f4a860169502`) e PR #9 (`21e0fb7012077829029aea82f534f84d4064aac3`) sobre main `c4431656bd093b645ec29cccedd3b4f1bf9c261b`. Não é merge na main. Os PRs originais não foram fechados/modificados. A única sobreposição era o teste de navegador: preservados tanto os novos campos de usuário quanto a parametrização da URL para testar produção. Não reaplicar os patches depois de aprovar a versão combinada.
 
 ## Conteúdo
