@@ -352,7 +352,7 @@ a {
   justify-content: center;
   align-items: center;
   padding: 25px;
-  background: #f5f7ff;
+  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 45%, #dbeafe 100%);
 }
 
 .formulario-auth,
@@ -360,10 +360,12 @@ a {
   width: 100%;
   max-width: 440px;
   margin: 0 auto;
-  background: white;
+  background: rgba(255, 255, 255, 0.96);
   padding: 32px;
-  border-radius: 20px;
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.1);
+  border-radius: 24px;
+  border: 1px solid rgba(124, 58, 237, 0.12);
+  box-shadow: 0 18px 45px rgba(79, 70, 229, 0.16);
+  backdrop-filter: blur(8px);
 }
 
 .formulario-auth h1,
@@ -762,5 +764,320 @@ a {
   .questao-card button {
     width: 100%;
     margin-left: 0;
+  }
+}
+
+
+/* =========================
+   CADASTRO MATE KIDS
+   ========================= */
+
+.pagina-cadastro {
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.75) 0 4px, transparent 5px),
+    linear-gradient(135deg, #eef9ff 0%, #f3efff 48%, #fff0fa 100%);
+}
+
+.cadastro-conteudo {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo-cadastro {
+  width: 230px;
+  max-width: 70%;
+  margin-bottom: 6px;
+}
+
+.slogan-cadastro {
+  margin: 0 0 20px;
+  color: #6d5bd0;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+
+.formulario-cadastro {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 28px 34px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 26px;
+  box-shadow: 0 18px 50px rgba(99, 102, 241, 0.15);
+  backdrop-filter: blur(8px);
+}
+
+.icone-cadastro {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eee9ff;
+  font-size: 28px;
+}
+
+.formulario-cadastro h1 {
+  margin: 0;
+  text-align: center;
+  color: #4f46a5;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.descricao-cadastro {
+  margin: 8px auto 20px;
+  max-width: 340px;
+  text-align: center;
+  color: #7c7b9a;
+  font-size: 14px;
+}
+
+.formulario-cadastro > label {
+  display: block;
+  margin-bottom: 14px;
+  color: #5b5680;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.formulario-cadastro input[type="text"],
+.formulario-cadastro input[type="email"],
+.formulario-cadastro input[type="password"] {
+  width: 100%;
+  margin-top: 7px;
+  padding: 13px 15px;
+  border: 1px solid #ddd8f7;
+  border-radius: 12px;
+  outline: none;
+  background: #faf9ff;
+  color: #312e4f;
+  font-size: 15px;
+  transition: 0.2s ease;
+}
+
+.formulario-cadastro input:focus {
+  border-color: #8b7cf6;
+  box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.12);
+  background: white;
+}
+
+.escolha-role > span {
+  display: block;
+  margin-bottom: 8px;
+  color: #5b5680;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.opcoes-role {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.opcoes-role label {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #ddd8f7;
+  border-radius: 12px;
+  background: #faf9ff;
+  color: #686286;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.opcoes-role input {
+  display: none;
+}
+
+.opcoes-role .role-selecionado {
+  border-color: #8b7cf6;
+  background: #eee9ff;
+  color: #5b4fc4;
+  box-shadow: 0 0 0 2px rgba(139, 124, 246, 0.1);
+}
+
+.botao-cadastro {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #7667e8, #9b78ef);
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(118, 103, 232, 0.25);
+}
+
+.botao-cadastro:hover {
+  transform: translateY(-1px);
+}
+
+.botao-cadastro:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ja-tem-conta {
+  margin: 17px 0 7px;
+  text-align: center;
+  color: #85809c;
+  font-size: 14px;
+}
+
+.ja-tem-conta button,
+.voltar-inicio {
+  border: 0;
+  background: transparent;
+  color: #6d5bd0;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ja-tem-conta button {
+  margin-left: 5px;
+}
+
+.voltar-inicio {
+  display: block;
+  margin: 0 auto;
+  padding: 7px;
+}
+
+.formulario-cadastro .erro {
+  padding: 10px;
+  border-radius: 10px;
+  background: #fff0f3;
+  color: #c2415d;
+  text-align: center;
+  font-size: 14px;
+}
+
+.decoracao,
+.estrela,
+.bolinha {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.decoracao {
+  font-size: 42px;
+  font-weight: 900;
+  opacity: 0.75;
+}
+
+.matematica-1 {
+  top: 14%;
+  left: 9%;
+  color: #7868e6;
+  transform: rotate(-12deg);
+}
+
+.matematica-2 {
+  top: 22%;
+  right: 10%;
+  color: #ff8fbd;
+  transform: rotate(12deg);
+}
+
+.matematica-3 {
+  bottom: 16%;
+  left: 12%;
+  color: #ffb84d;
+  transform: rotate(10deg);
+}
+
+.matematica-4 {
+  bottom: 20%;
+  right: 12%;
+  color: #57c8e8;
+  transform: rotate(-10deg);
+}
+
+.estrela {
+  color: #ffd166;
+  font-size: 25px;
+}
+
+.estrela-1 {
+  top: 10%;
+  right: 22%;
+}
+
+.estrela-2 {
+  bottom: 11%;
+  left: 23%;
+}
+
+.bolinha {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+
+.bolinha-1 {
+  top: 35%;
+  left: 6%;
+  background: #73d6f3;
+}
+
+.bolinha-2 {
+  top: 48%;
+  right: 7%;
+  background: #ff94c2;
+}
+
+.bolinha-3 {
+  bottom: 8%;
+  right: 28%;
+  background: #a78bfa;
+}
+
+@media (max-width: 600px) {
+  .pagina-cadastro {
+    padding: 25px 14px;
+  }
+
+  .formulario-cadastro {
+    padding: 25px 20px;
+  }
+
+  .logo-cadastro {
+    width: 190px;
+  }
+
+  .decoracao {
+    font-size: 30px;
+    opacity: 0.35;
+  }
+
+  .opcoes-role {
+    grid-template-columns: 1fr 1fr;
   }
 }

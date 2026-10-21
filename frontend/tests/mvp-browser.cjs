@@ -17,21 +17,21 @@ async function aguardarTexto(page, texto) {
       const context = await browser.newContext({ viewport: { width: largura, height: largura > 600 ? 900 : 844 } });
       const page = await context.newPage(); paginas.push(page);
       await page.goto(`${base}/cadastro`);
-      await page.getByLabel('Nome', { exact: true }).fill(nome);
+      await page.getByLabel('Nome completo', { exact: true }).fill(nome);
       const nomeUsuario = `teste_${randomUUID().replace(/-/g, "").slice(0, 20)}`;
       await page.getByLabel('Usuário', { exact: true }).fill(nomeUsuario);
       await page.getByLabel('Senha', { exact: true }).fill(senha);
-      if (perfil === 'PROFESSOR') await page.getByRole('radio', { name: 'Sou professor' }).check();
+      if (perfil === 'PROFESSOR') await page.locator('.opcoes-role label').filter({ hasText: 'Professor' }).click();
       if (perfil === 'PROFESSOR') {
         // Reproduz HTML de modo controlado; não afirma ser a causa do Codespaces.
         await page.route('**/api/auth/cadastro', route => route.fulfill({ status: 502, contentType: 'text/html', body: '<!DOCTYPE html><html>Falha controlada</html>' }));
-        await page.getByRole('button', { name: 'Cadastrar', exact: true }).click();
+        await page.getByRole('button', { name: 'Criar conta →', exact: true }).click();
         await aguardarTexto(page, 'O serviço retornou uma resposta inesperada');
         assert(!(await page.locator('body').innerText()).includes('Unexpected token'));
         await page.unroute('**/api/auth/cadastro');
       }
       const respostaCadastro = page.waitForResponse(r => r.url().endsWith('/api/auth/cadastro') && r.request().method() === 'POST');
-      await page.getByRole('button', { name: 'Cadastrar', exact: true }).click();
+      await page.getByRole('button', { name: 'Criar conta →', exact: true }).click();
       const cadastro = await respostaCadastro;
       assert.equal(cadastro.status(), 201); assert(cadastro.headers()['content-type'].includes('json'));
       await page.waitForURL('**/login');
