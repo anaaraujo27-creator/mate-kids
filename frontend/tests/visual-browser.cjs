@@ -13,7 +13,7 @@ const destino = process.env.MATE_KIDS_VISUAL_DIR || '/tmp/mate-kids-visual';
       const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 } });
       const page = await context.newPage();
       for (const [nome, rota] of [['home', '/'], ['login', '/login'], ['cadastro', '/cadastro']]) {
-        await page.goto(base + rota); await page.locator('img').first().waitFor();
+        await page.goto(base + rota); await page.locator('img:visible').first().waitFor();
         await page.locator('img').evaluateAll(async imgs => Promise.all(imgs.map(img => img.decode())));
         const imgs = await page.locator('img').evaluateAll(imgs => imgs.map(img => ({ src: img.getAttribute('src'), width: img.naturalWidth, height: img.naturalHeight })));
         assert(imgs.every(img => img.width > 0 && img.height > 0));

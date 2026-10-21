@@ -93,6 +93,7 @@ jobs:
           node scripts/smoke-limites-auth.cjs
           MATE_KIDS_VISUAL_DIR="$RUNNER_TEMP/mate-kids-visual" MATE_KIDS_BROWSER_URL=http://127.0.0.1:3334 MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/visual-browser.cjs
       - name: Capturas das páginas públicas em celular e computador
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mate-kids-visual
