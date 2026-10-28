@@ -1,0 +1,54 @@
+name: Preparar Neon - codigo aprovado (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar_destino:
+        description: 'Digite mate-kids-demo-tco/demo/mate_kids_demo_tco'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: preparar-neon-demo
+  cancel-in-progress: false
+jobs:
+  preparar:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'anaaraujo27-creator/mate-kids' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.confirmar_destino == 'mate-kids-demo-tco/demo/mate_kids_demo_tco'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Obter somente o commit aprovado
+        uses: actions/checkout@v4
+        with:
+          repository: anaaraujo27-creator/mate-kids
+          ref: 61f603eff47fbd5e050cbbf27f942a7ee9bae4d2
+          persist-credentials: false
+      - name: Conferir commit e arquivos antes de acessar o segredo
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '61f603eff47fbd5e050cbbf27f942a7ee9bae4d2'
+          for arquivo in scripts/preparar-neon-demo.cjs scripts/preparar-neon-demo.test.cjs .github/workflows/preparar-neon-demo.yml backend/package.json backend/package-lock.json backend/tsconfig.json backend/prisma/schema.prisma backend/prisma/fracoes.ts backend/prisma/seed-fracoes.ts backend/prisma/migrations/20260903173424_inicial/migration.sql backend/prisma/migrations/20261007001000_resolucao_confiavel/migration.sql backend/prisma/migrations/20261008114500_usuario_sem_email/migration.sql; do
+            test -f "$arquivo"
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Instalacao, geracao, build e testes nao recebem o segredo.
+      - name: Preparar ferramentas do codigo aprovado
+        working-directory: backend
+        run: |
+          npm ci --include=dev
+          npx prisma generate
+          npm run build
+      - name: Testar protecoes sem conectar a banco
+        run: node --test scripts/preparar-neon-demo.test.cjs
+      - name: Conferir destino e executar preparacao aprovada
+        env:
+          MATE_KIDS_DEMO_DATABASE_URL: ${{ secrets.MATE_KIDS_DEMO_DATABASE_URL }}
+          MATE_KIDS_CONFIRMAR_DESTINO: ${{ inputs.confirmar_destino }}
+        run: node scripts/preparar-neon-demo.cjs
