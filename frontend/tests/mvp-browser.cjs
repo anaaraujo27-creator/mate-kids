@@ -3,8 +3,9 @@ const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { chromium } = require(process.env.MATE_KIDS_PLAYWRIGHT_MODULE || 'playwright');
 const { questoesFracoes } = require('../../backend/dist/prisma/fracoes.js');
-const base = 'http://127.0.0.1:5173';
+const base = process.env.MATE_KIDS_BROWSER_URL || 'http://127.0.0.1:5173';
 const senha = 'apenas-teste-123';
+const largura = Number(process.env.MATE_KIDS_VIEWPORT_WIDTH || 390);
 async function aguardarTexto(page, texto) {
   await page.getByText(texto, { exact: false }).first().waitFor({ state: 'visible' });
 }
@@ -13,28 +14,28 @@ async function aguardarTexto(page, texto) {
   try {
     const paginas = [];
     for (const [nome, perfil] of [['Professor navegador', 'PROFESSOR'], ['Aluno A navegador', 'ALUNO'], ['Aluno B navegador', 'ALUNO']]) {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const context = await browser.newContext({ viewport: { width: largura, height: largura > 600 ? 900 : 844 } });
       const page = await context.newPage(); paginas.push(page);
       await page.goto(`${base}/cadastro`);
-      await page.getByLabel('Nome', { exact: true }).fill(nome);
-      const email = `${randomUUID()}@example.test`;
-      await page.getByLabel('E-mail', { exact: true }).fill(email);
+      await page.getByLabel('Nome completo', { exact: true }).fill(nome);
+      const nomeUsuario = `teste_${randomUUID().replace(/-/g, "").slice(0, 20)}`;
+      await page.getByLabel('Usuário', { exact: true }).fill(nomeUsuario);
       await page.getByLabel('Senha', { exact: true }).fill(senha);
-      if (perfil === 'PROFESSOR') await page.getByRole('radio', { name: 'Sou professor' }).check();
+      if (perfil === 'PROFESSOR') await page.locator('.opcoes-role label').filter({ hasText: 'Professor' }).click();
       if (perfil === 'PROFESSOR') {
         // Reproduz HTML de modo controlado; não afirma ser a causa do Codespaces.
         await page.route('**/api/auth/cadastro', route => route.fulfill({ status: 502, contentType: 'text/html', body: '<!DOCTYPE html><html>Falha controlada</html>' }));
-        await page.getByRole('button', { name: 'Cadastrar', exact: true }).click();
+        await page.getByRole('button', { name: 'Criar conta →', exact: true }).click();
         await aguardarTexto(page, 'O serviço retornou uma resposta inesperada');
         assert(!(await page.locator('body').innerText()).includes('Unexpected token'));
         await page.unroute('**/api/auth/cadastro');
       }
       const respostaCadastro = page.waitForResponse(r => r.url().endsWith('/api/auth/cadastro') && r.request().method() === 'POST');
-      await page.getByRole('button', { name: 'Cadastrar', exact: true }).click();
+      await page.getByRole('button', { name: 'Criar conta →', exact: true }).click();
       const cadastro = await respostaCadastro;
       assert.equal(cadastro.status(), 201); assert(cadastro.headers()['content-type'].includes('json'));
       await page.waitForURL('**/login');
-      await page.getByPlaceholder('Digite seu e-mail').fill(email);
+      await page.getByPlaceholder('Digite seu usuário ou e-mail antigo').fill(nomeUsuario);
       await page.getByPlaceholder('Digite sua senha').fill(senha);
       await page.getByRole('button', { name: 'Entrar 🚀', exact: true }).click();
       await page.waitForURL(perfil === 'PROFESSOR' ? '**/professor' : '**/aluno');

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
 export function Login() {
-  const [email, setEmail] = useState("");
+  const [identificador, setIdentificador] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
 
@@ -15,7 +15,7 @@ export function Login() {
     setErro(null);
 
     try {
-      const usuario = await entrar(email, senha);
+      const usuario = await entrar(identificador, senha);
       navigate(usuario.role === "PROFESSOR" ? "/professor" : "/aluno");
     } catch (err) {
       setErro((err as Error).message);
@@ -29,7 +29,7 @@ export function Login() {
         {/* Lado da apresentação */}
         <div className="hidden md:flex flex-col justify-center items-center text-center p-10 bg-gradient-to-br from-purple-600 to-blue-500 text-white">
           <img
-            src="/logo-mate-kids.png"
+            src="/logo-mate-kids-completa.png"
             alt="Mate Kids"
             className="w-72 mb-8 rounded-2xl"
           />
@@ -55,7 +55,7 @@ export function Login() {
         <div className="p-8 md:p-12 flex flex-col justify-center">
           <div className="md:hidden flex justify-center mb-6">
             <img
-              src="/logo-mate-kids.png"
+              src="/logo-mate-kids-completa.png"
               alt="Mate Kids"
               className="w-56"
             />
@@ -75,14 +75,15 @@ export function Login() {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">
-                E-mail
+                Usuário ou e-mail antigo
               </label>
 
               <input
-                type="email"
-                placeholder="Digite seu e-mail"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="text"
+                autoComplete="username"
+                placeholder="Digite seu usuário ou e-mail antigo"
+                value={identificador}
+                onChange={(e) => setIdentificador(e.target.value)}
                 required
                 className="w-full px-4 py-3 rounded-xl border border-slate-300 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition"
               />

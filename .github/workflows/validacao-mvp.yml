@@ -51,7 +51,7 @@ jobs:
         working-directory: backend
         run: npm test -- --run
       - name: Builds
-        run: npm run build --prefix backend && npm run build --prefix frontend
+        run: bash scripts/build-producao.sh
       - name: Instalar navegador somente no diretório temporário do runner
         run: |
           npm install --prefix "$RUNNER_TEMP/mate-kids-browser" --no-save playwright@1.56.1
@@ -70,3 +70,32 @@ jobs:
           done
           curl -fsS http://127.0.0.1:5173/api/saude
           MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/mvp-browser.cjs
+
+      - name: Build público sem credenciais
+        run: node scripts/verificar-bundle.cjs
+      - name: Servidor compilado de produção, sem Vite
+        env:
+          NODE_ENV: production
+          PORT: "3334"
+          PUBLIC_ORIGIN: http://127.0.0.1:3334
+          JWT_SECRET: chave-aleatoria-exclusiva-do-teste-producao-32-caracteres
+        run: |
+          npm start --prefix backend > "$RUNNER_TEMP/mate-kids-producao.log" 2>&1 &
+          servidor_pid=$!
+          trap 'kill "$servidor_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3334/api/saude >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/smoke-producao.cjs
+          MATE_KIDS_BROWSER_URL=http://127.0.0.1:3334 MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/mvp-browser.cjs
+          MATE_KIDS_VIEWPORT_WIDTH=1366 MATE_KIDS_BROWSER_URL=http://127.0.0.1:3334 MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/mvp-browser.cjs
+          node scripts/smoke-limites-auth.cjs
+          MATE_KIDS_VISUAL_DIR="$RUNNER_TEMP/mate-kids-visual" MATE_KIDS_BROWSER_URL=http://127.0.0.1:3334 MATE_KIDS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/mate-kids-browser/node_modules/playwright" node frontend/tests/visual-browser.cjs
+      - name: Capturas das páginas públicas em celular e computador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mate-kids-visual
+          path: ${{ runner.temp }}/mate-kids-visual
+          retention-days: 7

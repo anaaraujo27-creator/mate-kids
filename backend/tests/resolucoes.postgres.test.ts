@@ -19,7 +19,7 @@ executar("resoluções com PostgreSQL real", () => {
   });
   beforeEach(async () => {
     alunoId = randomUUID(); usuarios.push(alunoId);
-    await prisma.usuario.create({ data: { id: alunoId, nome: "Aluno teste", email: `${alunoId}@example.test`, senhaHash: "somente-fixture", role: "ALUNO" } });
+    await prisma.usuario.create({ data: { id: alunoId, nome: "Aluno teste", nomeUsuario: `teste_${alunoId.replace(/-/g, "").slice(0, 20)}`, email: `${alunoId}@example.test`, senhaHash: "somente-fixture", role: "ALUNO" } });
   });
   afterAll(async () => {
     await prisma.tentativa.deleteMany({ where: { usuarioId: { in: usuarios } } });
